@@ -19,7 +19,7 @@ Navrženo pro studenty a profesionály, které už nebaví MicroSlop aplikace (p
   - `S` $\rightarrow$ Zobrazení řečnických poznámek (Speaker notes)
 - **2 režimy tvorby**:
   - **FSD (Full Self-(D)Prezentace)**: Jseš línej? Super, tohle je mód kde stačí napsat téma a vybrat délku prezentace a množství textu. A než řekneš borůvkový koláč tak máš prezentaci!
-  - **Autopilot**: Nejseš tolik línej? Nevěřim, ale pokud je to pravda tak tady si můžeš posat co by jsi na snímku chtěl a dokonce i nahrát custom obrázky.
+  - **Autopilot**: Nejseš tolik línej? Nevěřim, ale pokud je to pravda tak tady si můžeš popsat co by jsi na snímku chtěl a dokonce i nahrát custom obrázky.
 - **Odolnost a chytrý Fallback**: Automatický zásobník záložních modelů (`gemini-2.5-flash`, `gemini-2.0-flash`, `gemini-3.8-flash`, `gemini-1.5-flash`) s automatickým opakováním při přetížení serverů.
 - **Cloudová synchronizace (Supabase)**: Jseš dement a nedokážeš prezentaci stáhnout a poslat? Nebo jsi na to prostě zapomněl? I gotchu bro, automatická synchronizace. Another day, another victory for the OGs.
 
