@@ -58,14 +58,21 @@ export function getThemeStyles(theme: PresentationTheme): {
   }
 }
 
+function fmt(str?: string): string {
+  if (!str) return '';
+  return str
+    .replace(/\*\*([^*]+)\*\*/g, '<strong style="color: #fff; font-weight: 700;">$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em style="font-style: italic;">$1</em>');
+}
+
 function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof getThemeStyles>): string {
   switch (slide.layout) {
     case 'hero':
       return `
         <div class="hero-container">
           <div class="badge">PREZENTACE</div>
-          <h1 class="hero-title">${slide.title}</h1>
-          ${slide.subtitle ? `<p class="hero-subtitle">${slide.subtitle}</p>` : ''}
+          <h1 class="hero-title">${fmt(slide.title)}</h1>
+          ${slide.subtitle ? `<p class="hero-subtitle">${fmt(slide.subtitle)}</p>` : ''}
           <div class="hero-footer">
             <span class="hint-key">Použijte šipky ◀ / ▶ pro navigaci</span>
           </div>
@@ -76,10 +83,10 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
       return `
         <div class="split-container">
           <div class="split-left">
-            <h2 class="slide-title">${slide.title}</h2>
-            ${slide.subtitle ? `<p class="slide-subtitle">${slide.subtitle}</p>` : ''}
+            <h2 class="slide-title">${fmt(slide.title)}</h2>
+            ${slide.subtitle ? `<p class="slide-subtitle">${fmt(slide.subtitle)}</p>` : ''}
             <ul class="bullet-list">
-              ${(slide.bullets || []).map((b) => `<li><span class="bullet-dot"></span><span>${b}</span></li>`).join('')}
+              ${(slide.bullets || []).map((b) => `<li><span class="bullet-dot"></span><span>${fmt(b)}</span></li>`).join('')}
             </ul>
           </div>
           <div class="split-right">
@@ -107,8 +114,8 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
                 (card, i) => `
               <div class="feature-card">
                 <div class="card-num">0${i + 1}</div>
-                <h3 class="card-title">${card.title}</h3>
-                <p class="card-text">${card.text}</p>
+                <h3 class="card-title">${fmt(card.title)}</h3>
+                <p class="card-text">${fmt(card.text)}</p>
               </div>
             `
               )
@@ -120,11 +127,11 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
     case 'big-stat':
       return `
         <div class="stat-container">
-          <h2 class="slide-title">${slide.title}</h2>
+          <h2 class="slide-title">${fmt(slide.title)}</h2>
           <div class="stat-box">
-            <div class="stat-value">${slide.stat?.value || '100%'}</div>
-            <div class="stat-label">${slide.stat?.label || ''}</div>
-            ${slide.stat?.detail ? `<div class="stat-detail">${slide.stat.detail}</div>` : ''}
+            <div class="stat-value">${fmt(slide.stat?.value || '100%')}</div>
+            <div class="stat-label">${fmt(slide.stat?.label || '')}</div>
+            ${slide.stat?.detail ? `<div class="stat-detail">${fmt(slide.stat.detail)}</div>` : ''}
           </div>
         </div>
       `;
@@ -132,18 +139,18 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
     case 'comparison':
       return `
         <div class="comparison-container">
-          <h2 class="slide-title">${slide.title}</h2>
+          <h2 class="slide-title">${fmt(slide.title)}</h2>
           <div class="comparison-grid">
             <div class="comparison-column left">
-              <h3 class="comp-col-title">${slide.comparison?.leftTitle || 'Možnost A'}</h3>
+              <h3 class="comp-col-title">${fmt(slide.comparison?.leftTitle || 'Možnost A')}</h3>
               <ul class="comp-list">
-                ${(slide.comparison?.leftItems || []).map((item) => `<li>${item}</li>`).join('')}
+                ${(slide.comparison?.leftItems || []).map((item) => `<li>${fmt(item)}</li>`).join('')}
               </ul>
             </div>
             <div class="comparison-column right">
-              <h3 class="comp-col-title accent">${slide.comparison?.rightTitle || 'Možnost B'}</h3>
+              <h3 class="comp-col-title accent">${fmt(slide.comparison?.rightTitle || 'Možnost B')}</h3>
               <ul class="comp-list">
-                ${(slide.comparison?.rightItems || []).map((item) => `<li>${item}</li>`).join('')}
+                ${(slide.comparison?.rightItems || []).map((item) => `<li>${fmt(item)}</li>`).join('')}
               </ul>
             </div>
           </div>
@@ -153,16 +160,16 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
     case 'timeline':
       return `
         <div class="timeline-container">
-          <h2 class="slide-title">${slide.title}</h2>
-          ${slide.subtitle ? `<p class="slide-subtitle">${slide.subtitle}</p>` : ''}
+          <h2 class="slide-title">${fmt(slide.title)}</h2>
+          ${slide.subtitle ? `<p class="slide-subtitle">${fmt(slide.subtitle)}</p>` : ''}
           <div class="timeline-steps">
             ${(slide.timeline || [])
               .map(
                 (step) => `
               <div class="timeline-item">
-                <div class="step-badge">${step.step}</div>
-                <h3 class="step-title">${step.title}</h3>
-                <p class="step-desc">${step.description}</p>
+                <div class="step-badge">${fmt(step.step)}</div>
+                <h3 class="step-title">${fmt(step.title)}</h3>
+                <p class="step-desc">${fmt(step.description)}</p>
               </div>
             `
               )
@@ -175,8 +182,8 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
       return `
         <div class="quote-container">
           <div class="quote-mark">“</div>
-          <blockquote class="quote-text">${slide.quote?.text || slide.title}</blockquote>
-          ${slide.quote?.author ? `<div class="quote-author">— ${slide.quote.author}</div>` : ''}
+          <blockquote class="quote-text">${fmt(slide.quote?.text || slide.title)}</blockquote>
+          ${slide.quote?.author ? `<div class="quote-author">— ${fmt(slide.quote.author)}</div>` : ''}
         </div>
       `;
 
@@ -184,10 +191,10 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
       return `
         <div class="conclusion-container">
           <div class="badge">ZÁVĚR</div>
-          <h2 class="hero-title">${slide.title}</h2>
-          ${slide.subtitle ? `<p class="hero-subtitle">${slide.subtitle}</p>` : ''}
+          <h2 class="hero-title">${fmt(slide.title)}</h2>
+          ${slide.subtitle ? `<p class="hero-subtitle">${fmt(slide.subtitle)}</p>` : ''}
           <ul class="bullet-list center">
-            ${(slide.bullets || []).map((b) => `<li><span class="bullet-dot"></span><span>${b}</span></li>`).join('')}
+            ${(slide.bullets || []).map((b) => `<li><span class="bullet-dot"></span><span>${fmt(b)}</span></li>`).join('')}
           </ul>
           <div class="q-and-a">Děkuji za pozornost! Otázky & Odpovědi</div>
         </div>
@@ -197,10 +204,10 @@ function renderSlideHtml(slide: SlideContent, themeStyles: ReturnType<typeof get
     default:
       return `
         <div class="bullet-container">
-          <h2 class="slide-title">${slide.title}</h2>
-          ${slide.subtitle ? `<p class="slide-subtitle">${slide.subtitle}</p>` : ''}
+          <h2 class="slide-title">${fmt(slide.title)}</h2>
+          ${slide.subtitle ? `<p class="slide-subtitle">${fmt(slide.subtitle)}</p>` : ''}
           <ul class="bullet-list-large">
-            ${(slide.bullets || []).map((b) => `<li><div class="bullet-icon">✦</div><span>${b}</span></li>`).join('')}
+            ${(slide.bullets || []).map((b) => `<li><div class="bullet-icon">✦</div><span>${fmt(b)}</span></li>`).join('')}
           </ul>
         </div>
       `;

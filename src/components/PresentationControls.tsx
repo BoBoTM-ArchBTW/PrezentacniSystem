@@ -10,6 +10,7 @@ import {
   MessageSquare,
   X,
   FileCode,
+  Edit3,
 } from 'lucide-react';
 
 interface PresentationControlsProps {
@@ -19,6 +20,7 @@ interface PresentationControlsProps {
   onPrev: () => void;
   onToggleOverview: () => void;
   onToggleNotes: () => void;
+  onToggleEdit: () => void;
   onExit: () => void;
   onExportHtml: () => void;
 }
@@ -30,6 +32,7 @@ export default function PresentationControls({
   onPrev,
   onToggleOverview,
   onToggleNotes,
+  onToggleEdit,
   onExit,
   onExportHtml,
 }: PresentationControlsProps) {
@@ -117,6 +120,14 @@ export default function PresentationControls({
           title="Řečnické poznámky (S)"
         >
           <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+
+        <button
+          onClick={onToggleEdit}
+          className="p-2 rounded-full hover:bg-white/10 transition-colors text-violet-300 hover:text-white"
+          title="Upravit prezentaci (E)"
+        >
+          <Edit3 className="w-4 h-4 sm:w-5 sm:h-5" />
         </button>
 
         <button

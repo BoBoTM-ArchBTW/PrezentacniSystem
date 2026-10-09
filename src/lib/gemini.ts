@@ -34,7 +34,8 @@ const presentationResponseSchema = {
               'bullet-list',
               'conclusion',
             ],
-            description: 'Vhodné rozvržení pro tento slide.',
+            description:
+              'Vhodné rozvržení pro tento slide. POZOR: Slide 1 MUSÍ mít layout "hero", poslední slide MUSÍ mít layout "conclusion"! Mezi nimi pestře střídej split-image, timeline, cards-grid, big-stat, comparison.',
           },
           title: {
             type: Type.STRING,
@@ -249,35 +250,59 @@ function trimForDensity(text: string | undefined, maxWords: number): string {
   const words = trimmed.split(/\s+/);
   if (words.length <= maxWords) return trimmed;
 
+  let result = '';
   // Pokud má text dřívější konec věty (tečka, vykřičník, otazník) v rozumném rozsahu, použijeme první větu
   const sentenceMatch = trimmed.match(/^([^.!?]+[.!?])/);
   if (sentenceMatch) {
     const firstSentence = sentenceMatch[1].trim();
     const sentWords = firstSentence.split(/\s+/);
     if (sentWords.length <= maxWords + 3) {
-      return firstSentence;
+      result = firstSentence;
     }
   }
 
-  return words.slice(0, maxWords).join(' ') + '...';
+  if (!result) {
+    result = words.slice(0, maxWords).join(' ') + '...';
+  }
+
+  // Zajištění, že neodřízneme napůl otevřené markdown **bold**
+  const asterisksCount = (result.match(/\*\*/g) || []).length;
+  if (asterisksCount % 2 !== 0) {
+    result += '**';
+  }
+
+  return result;
 }
 
 // Normalizace a záchrana dat – ZAJIŠŤUJE, ŽE ŽÁDNÝ SLIDE NENÍ PRÁZDNÝ A TEXT ODPOVÍDÁ HUSTOTĚ
-function normalizeSlide(
+export function normalizeSlide(
   slideData: any,
   idx: number,
+  totalSlides: number,
   topic: string,
   density: TextDensity = 'concise',
   userInput?: any
 ): SlideContent {
   let layout = slideData.layout || 'cards-grid';
-  const title = slideData.title || `Slide ${idx + 1}`;
+  const isFirst = idx === 0;
+  const isLast = idx === totalSlides - 1;
+
+  // 1. ZÁKLADNÍ STRUKTURA: Slide 1 je VŽDY hero, poslední slide je VŽDY conclusion!
+  if (isFirst) {
+    layout = 'hero';
+  } else if (isLast) {
+    layout = 'conclusion';
+  }
+
+  const title =
+    slideData.title ||
+    (isFirst ? topic : isLast ? 'Závěr & Shrnutí' : `Slide ${idx + 1}`);
 
   // Subtitle trimming
   const maxSubtitleWords = density === 'bullets' ? 12 : density === 'concise' ? 20 : 35;
   const subtitle = trimForDensity(slideData.subtitle, maxSubtitleWords);
 
-  // 1. Záchrana COMPARISON: nesmí mít prázdné sloupce
+  // 2. Záchrana COMPARISON: nesmí mít prázdné sloupce
   let comparison = slideData.comparison;
   const maxCompWords = density === 'bullets' ? 7 : density === 'concise' ? 14 : 28;
   if (layout === 'comparison') {
@@ -304,7 +329,7 @@ function normalizeSlide(
     };
   }
 
-  // 2. Záchrana CARDS-GRID: nesmí být prázdné karty
+  // 3. Záchrana CARDS-GRID: nesmí být prázdné karty
   let cards = slideData.cards;
   const maxCardWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   if (layout === 'cards-grid') {
@@ -341,7 +366,7 @@ function normalizeSlide(
     }));
   }
 
-  // 3. Záchrana TIMELINE
+  // 4. Záchrana TIMELINE
   let timeline = slideData.timeline;
   const maxTimelineWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   if (layout === 'timeline') {
@@ -358,7 +383,7 @@ function normalizeSlide(
     }));
   }
 
-  // 4. Záchrana BIG-STAT
+  // 5. Záchrana BIG-STAT
   let stat = slideData.stat;
   if (layout === 'big-stat') {
     if (!stat || !stat.value) {
@@ -370,7 +395,7 @@ function normalizeSlide(
     }
   }
 
-  // 5. Záchrana a normalizace BULLETS pro bullet-list, split-image i conclusion
+  // 6. Záchrana a normalizace BULLETS pro bullet-list, split-image i conclusion
   const maxBulletWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   let bullets = slideData.bullets;
   if (!bullets || bullets.length === 0) {
@@ -388,16 +413,19 @@ function normalizeSlide(
   }
   bullets = bullets.map((b: string) => trimForDensity(b, maxBulletWords));
 
-  // 6. Obrázek a layout fallback
+  // 7. Obrázek a zachování rozvržení
   let imageToUse = userInput?.imageUrl || slideData.imageUrl;
-  if (imageToUse && layout !== 'split-image') {
-    layout = 'split-image';
-  } else if (!imageToUse && layout === 'split-image') {
-    // Pokud pro split-image nemáme žádný obrázek, převedeme ho na čistý layout bez prázdného rámečku
-    if (cards && cards.length >= 2) {
-      layout = 'cards-grid';
-    } else {
-      layout = 'bullet-list';
+  if (!isFirst && !isLast) {
+    if (userInput?.imageUrl) {
+      // Uživatel manuálně nahrál obrázek pro tento slide
+      layout = 'split-image';
+    } else if (layout === 'split-image' && !imageToUse) {
+      // Pokud Gemini chtělo split-image, ale pro daný slide není obrázek, převedeme na čistý layout bez prázdného rámu
+      if (cards && cards.length >= 2) {
+        layout = 'cards-grid';
+      } else {
+        layout = 'bullet-list';
+      }
     }
   }
 
@@ -467,9 +495,14 @@ KLÍČOVÁ PRAVIDLA PRO OBSAH:
    - Piš reálná fakta, konkrétní jména, názvy modelů, verzí, technologií a přesná čísla (např. u Tesly: gigafactory Berlín/Texas, 4680 články, Plaid 1020 hp, 250 kW V3 Superchargery, HW4; u Cyberpunku: REDengine, patch 2.0, Phantom Liberty, Keanu Reeves, 30+ mil. kopií; u Nothing: Carl Pei, Teenage Engineering, Glyph LED diody, transparentní plast).
    - ZÁKAZ OPAKUJÍCÍCH SE NÁZVŮ: Každý slide i karta MUSÍ mít unikátní název! NIKDY nepoužívej generické nadpisy jako "Klíčové faktory", "Hlavní pilíře", "Výzvy a příležitosti" či "Přehled".
 
-2. PESTRÝ NARATIVNÍ OBLOUK A RŮZNORODÉ ROZVRŽENÍ:
-   - Pravidelně střídej layouty (hero, split-image, cards-grid, big-stat, comparison, timeline, quote, bullet-list, conclusion).
-   - U prezentace s 6+ slidy zařaď 2 až 3 slidy typu "split-image".
+2. PESTRÝ NARATIVNÍ OBLOUK A STRUKTURA SLIDŮ:
+   - Slide 1 (první slide): VŽDY rozvržení "hero" (titulní slide s velkým reprezentativním názvem a podtitulem).
+   - Poslední slide: VŽDY rozvržení "conclusion" (závěrečné shrnutí se 3 klíčovými myšlenkami v odrážkách a poděkováním).
+   - Vnitřní slidy (mezi prvním a posledním): Pestře střídej layouty! U 6-8 slidů zařaď:
+     * 2 až 3 slidy typu "split-image" (klíčové fyzické produkty, hardware, významné osobnosti s fotografií)
+     * 1x "timeline" (časová osa, klíčové milníky a historický vývoj)
+     * 1x "cards-grid" (3-4 karty s klíčovými pilíři nebo funkcemi)
+     * 1x "big-stat" nebo "comparison" (výrazná statistika nebo srovnání)
 
 3. HLEDÁNÍ FOTOGRAFIÍ NA WEBU ("imageSearchQuery"):
    - POVINNÉ PRO KAŽDÝ SLIDE!
@@ -539,14 +572,24 @@ Respektuj poznámky uživatele pro každý slide. Každý slide musí mít unik�
 
   const parsed = JSON.parse(generatedJsonText);
 
+  const rawSlides = parsed.slides || [];
+  const totalSlides = rawSlides.length;
+
   // Namapovat na formát Presentation, stáhnout kvalitní webové obrázky a znormalizovat každý slide
   const slides: SlideContent[] = await Promise.all(
-    (parsed.slides || []).map(async (slideData: any, idx: number) => {
+    rawSlides.map(async (slideData: any, idx: number) => {
+      const isFirst = idx === 0;
+      const isLast = idx === totalSlides - 1;
+
+      let requestedLayout = slideData.layout;
+      if (isFirst) requestedLayout = 'hero';
+      else if (isLast) requestedLayout = 'conclusion';
+
       const userInput = req.slidesInput?.[idx];
       let imageUrl = userInput?.imageUrl;
 
-      // Pokud uživatel nenahrál vlastní obrázek a slide je split-image (nebo model navrhl dotaz), stáhneme webový obrázek
-      if (!imageUrl && (slideData.layout === 'split-image' || slideData.imageSearchQuery)) {
+      // Webový obrázek stahujeme POUZE pro vnitřní slidy, které jsou zamýšleny jako split-image
+      if (!imageUrl && requestedLayout === 'split-image' && !isFirst && !isLast) {
         try {
           const webImg = await fetchHighResWebImage(
             slideData.imageSearchQuery,
@@ -562,8 +605,9 @@ Respektuj poznámky uživatele pro každý slide. Každý slide musí mít unik�
       }
 
       return normalizeSlide(
-        { ...slideData, imageUrl },
+        { ...slideData, layout: requestedLayout, imageUrl },
         idx,
+        totalSlides,
         req.topic,
         density,
         userInput

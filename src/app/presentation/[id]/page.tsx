@@ -2,13 +2,14 @@
 
 import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { getPresentation } from '@/lib/storage';
+import { getPresentation, savePresentation } from '@/lib/storage';
 import { generateStandaloneHtml } from '@/lib/exportHtml';
 import { Presentation } from '@/types/presentation';
 import SlideRenderer, { getThemeClasses } from '@/components/SlideRenderer';
 import PresentationControls from '@/components/PresentationControls';
 import SlideOverviewGrid from '@/components/SlideOverviewGrid';
 import SpeakerNotesDrawer from '@/components/SpeakerNotesDrawer';
+import EditPresentationModal from '@/components/EditPresentationModal';
 import confetti from 'canvas-confetti';
 import { Loader2, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -23,6 +24,7 @@ function PresentationContent() {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -71,6 +73,10 @@ function PresentationContent() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (isEditOpen) {
+          setIsEditOpen(false);
+          return;
+        }
         if (isOverviewOpen) {
           setIsOverviewOpen(false);
           return;
@@ -80,6 +86,16 @@ function PresentationContent() {
           return;
         }
         handleExit();
+        return;
+      }
+
+      if (e.key === 'e' || e.key === 'E') {
+        // Ignorovat, pokud uživatel píše do inputu nebo textarey
+        const target = e.target as HTMLElement;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+          return;
+        }
+        setIsEditOpen((prev) => !prev);
         return;
       }
 
@@ -93,8 +109,8 @@ function PresentationContent() {
         return;
       }
 
-      // Pokud je otevřený přehled, neposouvat šipkami
-      if (isOverviewOpen) return;
+      // Pokud je otevřený přehled nebo editace, neposouvat šipkami
+      if (isOverviewOpen || isEditOpen) return;
 
       switch (e.key) {
         case 'ArrowRight':
@@ -203,6 +219,7 @@ function PresentationContent() {
         onPrev={handlePrev}
         onToggleOverview={() => setIsOverviewOpen(true)}
         onToggleNotes={() => setIsNotesOpen((prev) => !prev)}
+        onToggleEdit={() => setIsEditOpen(true)}
         onExit={handleExit}
         onExportHtml={handleExportHtml}
       />
@@ -225,6 +242,18 @@ function PresentationContent() {
         isOpen={isNotesOpen}
         slideNumber={currentSlideIndex + 1}
         onClose={() => setIsNotesOpen(false)}
+      />
+
+      {/* Edit Presentation Modal (Key E) */}
+      <EditPresentationModal
+        presentation={presentation}
+        isOpen={isEditOpen}
+        initialSlideIndex={currentSlideIndex}
+        onClose={() => setIsEditOpen(false)}
+        onSave={async (updated) => {
+          setPresentation(updated);
+          await savePresentation(updated);
+        }}
       />
     </main>
   );

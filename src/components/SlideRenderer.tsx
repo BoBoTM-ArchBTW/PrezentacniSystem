@@ -92,6 +92,33 @@ export function getThemeClasses(theme: PresentationTheme) {
   }
 }
 
+// Komponenta pro formátování markdown syntaxe (**tučné**, *kurzíva*) do čistého HTML
+export function FormattedText({ text, className }: { text?: string; className?: string }) {
+  if (!text) return null;
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return (
+    <span className={className}>
+      {parts.map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return (
+            <strong key={i} className="font-bold text-white tracking-wide">
+              {part.slice(2, -2)}
+            </strong>
+          );
+        }
+        if (part.startsWith('*') && part.endsWith('*')) {
+          return (
+            <em key={i} className="italic font-medium text-white/90">
+              {part.slice(1, -1)}
+            </em>
+          );
+        }
+        return part;
+      })}
+    </span>
+  );
+}
+
 // Dynamická Lucide ikona
 function RenderIcon({ name, className }: { name?: string; className?: string }) {
   if (!name) return <LucideIcons.Sparkles className={className || 'w-6 h-6'} />;
@@ -142,7 +169,7 @@ function SlideImage({
       </div>
       {caption && (
         <p className={`mt-3 text-center text-xs sm:text-sm font-semibold ${mutedText}`}>
-          {caption}
+          <FormattedText text={caption} />
         </p>
       )}
     </div>
@@ -186,11 +213,11 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
               Prezentace
             </div>
             <h1 className={`text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.2] pb-3 overflow-visible max-w-4xl animate-morphSlide delay-100 ${styles.gradientHeading}`}>
-              {slide.title}
+              <FormattedText text={slide.title} />
             </h1>
             {slide.subtitle && (
               <p className={`text-lg sm:text-2xl md:text-3xl font-medium max-w-3xl leading-relaxed animate-boldMorphPop delay-200 ${styles.mutedText}`}>
-                {slide.subtitle}
+                <FormattedText text={slide.subtitle} />
               </p>
             )}
             <div className="pt-6 flex items-center gap-3 text-xs sm:text-sm font-semibold opacity-70 animate-boldMorphPop delay-300">
@@ -206,9 +233,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
             <div className="md:col-span-7 space-y-6">
               <div className="space-y-3">
                 <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-                  {slide.title}
+                  <FormattedText text={slide.title} />
                 </h2>
-                {slide.subtitle && <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>{slide.subtitle}</p>}
+                {slide.subtitle && (
+                  <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>
+                    <FormattedText text={slide.subtitle} />
+                  </p>
+                )}
               </div>
 
               {slide.bullets && slide.bullets.length > 0 && (
@@ -219,7 +250,9 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                       className={`flex items-start gap-4 text-base sm:text-lg lg:text-xl leading-relaxed animate-boldMorphPop delay-${(idx + 1) * 100}`}
                     >
                       <div className={`w-3 h-3 rounded-full mt-2.5 shrink-0 shadow-lg ${styles.accentBg}`} />
-                      <span>{bullet}</span>
+                      <span>
+                        <FormattedText text={bullet} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -240,7 +273,7 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                 <div className={`w-full h-72 sm:h-84 md:h-96 rounded-3xl flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${styles.cardBg}`}>
                   <LucideIcons.Image className={`w-20 h-20 mb-4 opacity-50 ${styles.accentColor}`} />
                   <p className={`text-base font-semibold max-w-xs ${styles.mutedText}`}>
-                    {slide.imageCaption || 'Vizuální koncept'}
+                    <FormattedText text={slide.imageCaption || 'Vizuální koncept'} />
                   </p>
                 </div>
               )}
@@ -253,9 +286,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
           <div className="space-y-8 sm:space-y-10">
             <div className="space-y-3 text-center md:text-left">
               <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-                {slide.title}
+                <FormattedText text={slide.title} />
               </h2>
-              {slide.subtitle && <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>{slide.subtitle}</p>}
+              {slide.subtitle && (
+                <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>
+                  <FormattedText text={slide.subtitle} />
+                </p>
+              )}
             </div>
 
             <div className={`grid grid-cols-1 sm:grid-cols-2 ${(slide.cards?.length || 0) >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'} gap-6`}>
@@ -271,8 +308,12 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                       </div>
                       <span className="text-sm font-black tracking-widest uppercase opacity-40">0{idx + 1}</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold mb-3">{card.title}</h3>
-                    <p className={`text-sm sm:text-base leading-relaxed ${styles.mutedText}`}>{card.text}</p>
+                    <h3 className="text-xl sm:text-2xl font-bold mb-3">
+                      <FormattedText text={card.title} />
+                    </h3>
+                    <p className={`text-sm sm:text-base leading-relaxed ${styles.mutedText}`}>
+                      <FormattedText text={card.text} />
+                    </p>
                   </div>
                 </div>
               ))}
@@ -284,7 +325,7 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
         {slide.layout === 'big-stat' && (
           <div className="flex flex-col items-center text-center space-y-8">
             <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-              {slide.title}
+              <FormattedText text={slide.title} />
             </h2>
 
             <div className={`px-10 py-14 sm:px-20 sm:py-20 rounded-3xl flex flex-col items-center max-w-3xl w-full animate-boldMorphPop delay-150 transition-all hover:scale-105 duration-500 ${styles.cardBg}`}>
@@ -292,11 +333,11 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                 {slide.stat?.value || '95 %'}
               </div>
               <div className="text-2xl sm:text-3xl font-extrabold mb-3">
-                {slide.stat?.label}
+                <FormattedText text={slide.stat?.label} />
               </div>
               {slide.stat?.detail && (
                 <p className={`text-base sm:text-lg max-w-lg leading-relaxed ${styles.mutedText}`}>
-                  {slide.stat.detail}
+                  <FormattedText text={slide.stat.detail} />
                 </p>
               )}
             </div>
@@ -308,9 +349,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
           <div className="space-y-8">
             <div className="space-y-3 text-center">
               <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-                {slide.title}
+                <FormattedText text={slide.title} />
               </h2>
-              {slide.subtitle && <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>{slide.subtitle}</p>}
+              {slide.subtitle && (
+                <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>
+                  <FormattedText text={slide.subtitle} />
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
@@ -318,13 +363,15 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
               <div className={`p-8 sm:p-9 rounded-3xl animate-boldMorphPop delay-150 transition-all hover:-translate-y-1.5 ${styles.cardBg}`}>
                 <h3 className="text-2xl font-bold pb-4 border-b border-white/10 mb-6 flex items-center gap-3">
                   <LucideIcons.History className="w-6 h-6 opacity-70" />
-                  {comparisonLeftTitle}
+                  <FormattedText text={comparisonLeftTitle} />
                 </h3>
                 <ul className="space-y-4">
                   {comparisonLeftItems.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-3.5 text-base sm:text-lg leading-relaxed">
                       <LucideIcons.Minus className="w-5 h-5 mt-1 opacity-50 shrink-0" />
-                      <span>{item}</span>
+                      <span>
+                        <FormattedText text={item} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -334,13 +381,15 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
               <div className={`p-8 sm:p-9 rounded-3xl border-2 animate-boldMorphPop delay-300 transition-all hover:-translate-y-1.5 ${styles.cardBg} ${styles.accentBorder}`}>
                 <h3 className={`text-2xl font-bold pb-4 border-b border-white/10 mb-6 flex items-center gap-3 ${styles.accentColor}`}>
                   <LucideIcons.Zap className="w-6 h-6" />
-                  {comparisonRightTitle}
+                  <FormattedText text={comparisonRightTitle} />
                 </h3>
                 <ul className="space-y-4">
                   {comparisonRightItems.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-3.5 text-base sm:text-lg leading-relaxed font-semibold">
                       <LucideIcons.Check className={`w-5 h-5 mt-1 shrink-0 ${styles.accentColor}`} />
-                      <span>{item}</span>
+                      <span>
+                        <FormattedText text={item} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -354,9 +403,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
           <div className="space-y-8 sm:space-y-10">
             <div className="space-y-3 text-center md:text-left">
               <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-                {slide.title}
+                <FormattedText text={slide.title} />
               </h2>
-              {slide.subtitle && <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>{slide.subtitle}</p>}
+              {slide.subtitle && (
+                <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>
+                  <FormattedText text={slide.subtitle} />
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -369,8 +422,12 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                     <span className={`inline-block px-3.5 py-1.5 rounded-xl text-xs font-black tracking-wider uppercase mb-5 ${styles.accentBg} text-black shadow-lg`}>
                       {step.step}
                     </span>
-                    <h3 className="text-xl font-bold mb-2.5">{step.title}</h3>
-                    <p className={`text-sm leading-relaxed ${styles.mutedText}`}>{step.description}</p>
+                    <h3 className="text-xl font-bold mb-2.5">
+                      <FormattedText text={step.title} />
+                    </h3>
+                    <p className={`text-sm leading-relaxed ${styles.mutedText}`}>
+                      <FormattedText text={step.description} />
+                    </p>
                   </div>
                 </div>
               ))}
@@ -383,11 +440,11 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
           <div className="flex flex-col items-center text-center max-w-4xl mx-auto space-y-8">
             <LucideIcons.Quote className={`w-20 h-20 opacity-30 animate-boldMorphPop ${styles.accentColor}`} />
             <blockquote className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-tight tracking-tight animate-morphSlide delay-100">
-              &ldquo;{slide.quote?.text || slide.title}&rdquo;
+              &ldquo;<FormattedText text={slide.quote?.text || slide.title} />&rdquo;
             </blockquote>
             {slide.quote?.author && (
               <div className={`text-xl sm:text-2xl font-black tracking-wide pt-3 animate-boldMorphPop delay-200 ${styles.accentColor}`}>
-                — {slide.quote.author}
+                — <FormattedText text={slide.quote.author} />
               </div>
             )}
           </div>
@@ -401,9 +458,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
               Závěr & Shrnutí
             </div>
             <h2 className={`text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight animate-morphSlide delay-100 ${styles.gradientHeading}`}>
-              {slide.title}
+              <FormattedText text={slide.title} />
             </h2>
-            {slide.subtitle && <p className={`text-lg sm:text-2xl font-medium animate-morphFadeUp delay-150 ${styles.mutedText}`}>{slide.subtitle}</p>}
+            {slide.subtitle && (
+              <p className={`text-lg sm:text-2xl font-medium animate-morphFadeUp delay-150 ${styles.mutedText}`}>
+                <FormattedText text={slide.subtitle} />
+              </p>
+            )}
 
             {slide.bullets && slide.bullets.length > 0 && (
               <div className={`p-8 sm:p-10 rounded-3xl w-full text-left my-4 animate-boldMorphPop delay-200 ${styles.cardBg}`}>
@@ -411,7 +472,9 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                   {slide.bullets.map((b, idx) => (
                     <li key={idx} className="flex items-start gap-4 text-lg sm:text-xl leading-relaxed">
                       <LucideIcons.Sparkles className={`w-6 h-6 mt-1 shrink-0 ${styles.accentColor}`} />
-                      <span>{b}</span>
+                      <span>
+                        <FormattedText text={b} />
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -429,9 +492,13 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
           <div className="space-y-8 max-w-4xl mx-auto w-full">
             <div className="space-y-3">
               <h2 className={`text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight animate-morphSlide ${styles.gradientHeading}`}>
-                {slide.title}
+                <FormattedText text={slide.title} />
               </h2>
-              {slide.subtitle && <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>{slide.subtitle}</p>}
+              {slide.subtitle && (
+                <p className={`text-lg sm:text-xl font-medium animate-morphFadeUp delay-100 ${styles.mutedText}`}>
+                  <FormattedText text={slide.subtitle} />
+                </p>
+              )}
             </div>
 
             <ul className="space-y-4 pt-4">
@@ -443,7 +510,9 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
                   <div className={`p-2.5 rounded-2xl mt-0.5 shrink-0 ${styles.accentBadge}`}>
                     <LucideIcons.ChevronRight className="w-5 h-5" />
                   </div>
-                  <span>{bullet}</span>
+                  <span>
+                    <FormattedText text={bullet} />
+                  </span>
                 </li>
               ))}
             </ul>
