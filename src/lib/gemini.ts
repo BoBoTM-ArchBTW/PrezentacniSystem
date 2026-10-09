@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import { GeneratePresentationRequest, Presentation, SlideContent } from '@/types/presentation';
+import { fetchHighResWebImage } from '@/lib/webImages';
 
 // Schéma pro strukturovaný výstup z Gemini
 const presentationResponseSchema = {
@@ -32,7 +33,7 @@ const presentationResponseSchema = {
           },
           title: {
             type: Type.STRING,
-            description: 'Stručný, úderný nadpis slidu.',
+            description: 'Stručný, úderný a konkrétní nadpis slidu (žádné vágní generické fráze).',
           },
           subtitle: {
             type: Type.STRING,
@@ -41,7 +42,7 @@ const presentationResponseSchema = {
           bullets: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: '3 až 4 informačně bohaté odrážky s fakty, argumenty a souvislostmi (každá odrážka má 1-2 věty).',
+            description: '3 až 4 informačně bohaté odrážky s fakty, argumenty a souvislostmi.',
           },
           cards: {
             type: Type.ARRAY,
@@ -50,8 +51,8 @@ const presentationResponseSchema = {
               type: Type.OBJECT,
               properties: {
                 title: { type: Type.STRING, description: 'Konkrétní název karty' },
-                text: { type: Type.STRING, description: 'Informačně bohatý popis (2 až 3 věty s reálnými fakty a vysvětlením)' },
-                icon: { type: Type.STRING, description: 'Lucide ikona (např. Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb, Gamepad2, Award, Flame)' },
+                text: { type: Type.STRING, description: 'Informačně bohatý popis s reálnými fakty a vysvětlením' },
+                icon: { type: Type.STRING, description: 'Lucide ikona (např. Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb, Gamepad2, Award, Flame, Battery, Globe, Car, BarChart)' },
               },
               propertyOrdering: ['title', 'text', 'icon'],
             },
@@ -85,7 +86,7 @@ const presentationResponseSchema = {
               properties: {
                 step: { type: Type.STRING, description: 'Letopočet, fáze nebo krok (např. "2020", "Fáze 1", "2023")' },
                 title: { type: Type.STRING, description: 'Výstižný název milníku' },
-                description: { type: Type.STRING, description: 'Podrobný popis toho, co se stalo a proč na tom záleželo (1-2 věty)' },
+                description: { type: Type.STRING, description: 'Podrobný popis toho, co se stalo a proč na tom záleželo' },
               },
               propertyOrdering: ['step', 'title', 'description'],
             },
@@ -103,9 +104,13 @@ const presentationResponseSchema = {
             type: Type.STRING,
             description: 'Popisek obrázku.',
           },
+          imageSearchQuery: {
+            type: Type.STRING,
+            description: 'Anglický vyhledávací dotaz pro Wikipedii / Wikimedia Commons (např. "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Quantum computer chip"). Vyplňuj VŽDY v angličtině!',
+          },
           speakerNotes: {
             type: Type.STRING,
-            description: 'Detailní projev pro prezentujícího (několik vět, co přesně má publiku u tohoto slidu říkat).',
+            description: 'Detailní projev pro prezentujícího (přirozený lidský přednes k tomuto slidu).',
           },
         },
         propertyOrdering: ['layout', 'title'],
@@ -285,14 +290,14 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
   if (layout === 'bullet-list' || layout === 'split-image' || layout === 'conclusion') {
     if (!bullets || bullets.length === 0) {
       bullets = [
-        `Zásadní strategický posun, který vedl k celkové transformaci a úspěchu.`,
-        `Důraz na detail, hloubku a respektování potřeb komunity a uživatelů.`,
-        `Klíčové poučení pro budoucí projekty a demonstrace síly vytrvalosti.`,
+        `Klíčový aspekt tématu "${title}" a jeho reálné dopady v praxi.`,
+        `Důraz na technické provedení, ověřená data a strategické souvislosti.`,
+        `Významný posun a přínos pro celkový kontext ${topic}.`,
       ];
     }
   }
 
-  const imageToUse = userInput?.imageUrl;
+  const imageToUse = userInput?.imageUrl || slideData.imageUrl;
   if (imageToUse && layout !== 'split-image') {
     layout = 'split-image';
   }
@@ -310,6 +315,7 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
     quote: slideData.quote,
     imageUrl: imageToUse,
     imageCaption: slideData.imageCaption,
+    imageSearchQuery: slideData.imageSearchQuery,
     speakerNotes: slideData.speakerNotes || `Na tomto slidu podrobně vysvětlete kontext "${title}" a zdůrazněte klíčová fakta.`,
   };
 }
@@ -325,23 +331,50 @@ export async function generatePresentationContent(
 
   const ai = new GoogleGenAI({ apiKey });
 
-  const systemPrompt = `Jsi elitní tvůrce profesionálních prezentací s hlubokými znalostmi historie, technologií, popkultury a byznysu.
-Tvým úkolem je vytvořit prezentaci pro aplikaci FckPowerPoint, která překonává běžné nudné prezentace.
+  let densityInstruction = '';
+  if (req.textDensity === 'bullets') {
+    densityInstruction = `
+- POŽADOVANÝ STYL TEXTU: ODRÁŽKY (BULLETS)
+  Všechny informace formuluj jako úderné, přehledné odrážky a stručné body s tučně zvýrazněnými klíčovými pojmy na začátku každého bodu. Žádné dlouhé bloky textu, pouze čisté, výstižné a snadno čitelné body určené pro prezentaci s živým mluveným slovem.`;
+  } else if (req.textDensity === 'detailed') {
+    densityInstruction = `
+- POŽADOVANÝ STYL TEXTU: DETAILNÍ (DETAILED)
+  Hluboký, analytický a informačně bohatý rozbor. Doplň maximální množství konkrétních faktů, reálných čísel, technických specifikací, souvislostí a letopočtů. Každý bod, karta či srovnání musí jít do hloubky a přinést ucelený, lidský a expertní vhled, žádné povrchní fráze ani obecnosti.`;
+  } else {
+    // 'concise' default
+    densityInstruction = `
+- POŽADOVANÝ STYL TEXTU: STRUČNĚ (CONCISE)
+  Vyvážený, minimalistický a vycizelovaný obsah. Každá karta, bod nebo odstavec obsahuje 1 až 2 precizní a elegantní věty bez zbytečných slov. Přímé, srozumitelné a k věci.`;
+  }
+
+  const systemPrompt = `Jsi elitní tvůrce profesionálních prezentací s hlubokými znalostmi historie, technologií, vědy, popkultury a byznysu.
+Tvým úkolem je vytvořit prezentaci pro aplikaci FckPowerPoint, která překonává běžné nudné prezentace a PowerPoint stereotypy.
 
 KLÍČOVÁ PRAVIDLA PRO OBSAH (DŮLEŽITÉ):
-1. PREZENTACE MUSÍ BÝT INFORMAČNĚ BOHATÁ, FAKTICKÁ A SMYSLUPLNÁ!
-   - Žádný generický balast, žádné prázdné věty typu "je to důležité" nebo "má to mnoho výhod".
-   - Piš reálná fakta, konkrétní názvy (např. u Cyberpunk 2077: patch 1.5 a 2.0, DLC Phantom Liberty, Idris Elba, anime Edgerunners, REDengine vs Unreal Engine, Keanu Reeves/Johnny Silverhand, CD Projekt RED).
-2. KAŽDÝ SLIDE MUSÍ BÝT PLNĚ VYPLNĚN:
-   - Pokud je layout "comparison", MUSÍŠ VŽDY detailně vyplnit obě strany ("leftTitle", "leftItems" se 3-4 konkrétními body a "rightTitle", "rightItems" se 3-4 konkrétními body). NIKDY nenechávej prázdné sloupce ani názvy "Varianta A"!
-   - Pokud je layout "cards-grid", MUSÍŠ vytvořit 3 nebo 4 karty, kde každá karta má silný název a 2-3 věty nabité reálnými informacemi.
-   - Pokud je layout "timeline", MUSÍŠ uvést 3 až 4 konkrétní milníky (např. reálné letopočty či fáze) s detailním vysvětlením.
-   - Pokud je layout "big-stat", uveď reálné ohromující číslo (např. prodeje, rozpočet, procenta) a vysvětli jeho dopad.
-   - Pokud je layout "bullet-list" nebo "split-image", vytvoř 3-4 detailní, konkrétní odrážky.
-3. PRVNÍ SLIDE MUSÍ BÝT "hero" (úderný název a 2 věty silného podtitulu).
-4. POSLEDNÍ SLIDE MUSÍ BÝT "conclusion" (3 klíčové myšlenky, které si má publikum odnést).
-5. VŠE GENERUJ V ČEŠTINĚ s vytříbeným stylem.
-6. Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" (přesný projev pro řečníka).
+1. PREZENTACE MUSÍ BÝT LIDSKÁ, INFORMAČNĚ BOHATÁ A FAKTICKÁ:
+   - ZÁKAZ GENERICKÉHO BALASTU: Žádné prázdné věty typu "je to důležitý milník", "má to mnoho výhod" nebo "otevírá nové možnosti".
+   - Piš reálná fakta, konkrétní jména, názvy modelů, verzí, technologií a přesná čísla (např. u Tesly: gigafactory v Texasu a Berlíně, 4680 bateriové články, Cybertruck, Plaid trojmotorový pohon, 250 kW V3 Superchargery, Dojo superpočítač, HW4; u Cyberpunku: REDengine, patch 2.0, Phantom Liberty, Keanu Reeves, 30+ mil. prodaných kopií, anime Edgerunners na Netflixu).
+   - ZÁKAZ OPAKUJÍCÍCH SE NÁZVŮ: Každý slide i karta MUSÍ mít unikátní a originální název! NIKDY nepoužívej vágní generické nadpisy jako "Klíčové faktory", "Hlavní pilíře", "Výzvy a příležitosti", "Technologické inovace" či "Přehled".
+
+2. PESTRÝ NARATIVNÍ OBLOUK (ZVLÁŠTĚ U 6 AŽ 12 SLIDŮ):
+   - Uveď publikum do děje, ukaž dramatický vývoj (např. Počátky a radikální vize -> Technické překážky -> Zlomový moment -> Tržní dominance a čísla -> Odvrácená strana / Kontroverze -> Budoucí horizont).
+   - RŮZNORODÉ ROZVRŽENÍ: Pravidelně střídej layouty (hero, split-image, cards-grid, big-stat, comparison, timeline, quote, bullet-list, conclusion). U prezentace s 6+ slidy zařaď alespoň 2 až 3 slidy typu "split-image"!
+   - U každého slidu typu "split-image" (a u dalších vizuálních témat) VŽDY uveď "imageSearchQuery" v angličtině (např. "Tesla Model S Plaid interior", "Tesla Supercharger station", "Cyberpunk 2077 Night City skyline", "Quantum computer processor").
+
+3. KAŽDÝ SLIDE MUSÍ BÝT PLNĚ A KVALITNĚ VYPLNĚN:
+   - Pokud je layout "comparison", MUSÍŠ VŽDY detailně vyplnit obě strany ("leftTitle", "leftItems" se 3-4 konkrétními body a "rightTitle", "rightItems" se 3-4 konkrétními body). NIKDY nenechávej prázdné sloupce ani generické názvy "Varianta A"!
+   - Pokud je layout "cards-grid", vytvoř 3 nebo 4 karty, kde každá karta má silný název a podrobný text.
+   - Pokud je layout "timeline", uveď 3 až 4 konkrétní milníky (např. reálné letopočty či fáze).
+   - Pokud je layout "big-stat", uveď reálné ohromující číslo a přesně popiš jeho kontext.
+   - Pokud je layout "bullet-list" nebo "split-image", vytvoř 3-4 silné odrážky.
+
+${densityInstruction}
+
+4. STRUKTURA A JAZYK:
+   - Slide 1: MUSÍ být "hero" (úderný název a 2 věty silného podtitulu).
+   - Poslední slide: MUSÍ být "conclusion" (3 klíčové myšlenky a shrnutí).
+   - Jazyk obsahu prezentace: ČEŠTINA (kromě "imageSearchQuery", které je v angličtině).
+   - Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" (přesný, přirozený a lidský projev pro řečníka).
 `;
 
   let userPrompt = '';
@@ -352,7 +385,7 @@ Téma: "${req.topic}"
 Požadovaný počet slidů: přesně ${req.slideCount}
 ${req.context ? `Doplňující kontext a požadavky od uživatele: "${req.context}"` : ''}
 
-Vytvoř ucelenou, detailní a fascinující prezentaci o přesně ${req.slideCount} slidech. Dbej na to, aby byl každý slide plný reálných informací a měl kompletně vyplněné všechny prvky daného layoutu.`;
+Vytvoř ucelenou, fascinující, lidskou a informačně nabitou prezentaci o přesně ${req.slideCount} slidech. Dbej na to, aby měl každý slide unikátní originální název, byl plný reálných faktů a měl kompletně vyplněné všechny prvky daného layoutu.`;
   } else {
     // Autopilot mode
     const slidesDetails = req.slidesInput
@@ -382,11 +415,28 @@ Tvým úkolem je rozvinout tyto body do hloubky, doplnit reálná fakta, souvisl
 
   const parsed = JSON.parse(generatedJsonText);
 
-  // Namapovat na formát Presentation a znormalizovat každý slide
-  const slides: SlideContent[] = (parsed.slides || []).map((slideData: any, idx: number) => {
-    const userInput = req.slidesInput?.[idx];
-    return normalizeSlide(slideData, idx, req.topic, userInput);
-  });
+  // Namapovat na formát Presentation, stáhnout kvalitní webové obrázky a znormalizovat každý slide
+  const slides: SlideContent[] = await Promise.all(
+    (parsed.slides || []).map(async (slideData: any, idx: number) => {
+      const userInput = req.slidesInput?.[idx];
+      let imageUrl = userInput?.imageUrl;
+
+      // Pokud uživatel nenahrál vlastní obrázek a slide je split-image (nebo model navrhl dotaz), stáhneme webový obrázek ve vysokém rozlišení
+      if (!imageUrl && (slideData.layout === 'split-image' || slideData.imageSearchQuery)) {
+        const query = slideData.imageSearchQuery || `${slideData.title} ${req.topic}`;
+        try {
+          const webImg = await fetchHighResWebImage(query);
+          if (webImg) {
+            imageUrl = webImg;
+          }
+        } catch (e) {
+          console.warn(`[Gemini] Chyba při stahování webového obrázku pro "${query}":`, e);
+        }
+      }
+
+      return normalizeSlide({ ...slideData, imageUrl }, idx, req.topic, userInput);
+    })
+  );
 
   const presentation: Presentation = {
     id: `pres_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,

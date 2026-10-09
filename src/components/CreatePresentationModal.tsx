@@ -16,10 +16,14 @@ import {
   ArrowRight,
   AlertCircle,
   HelpCircle,
+  ListFilter,
+  FileText,
+  BookOpen,
 } from 'lucide-react';
 import {
   CreationMode,
   PresentationTheme,
+  TextDensity,
   AutopilotSlideInput,
   SlideLayout,
   Presentation,
@@ -88,6 +92,7 @@ export default function CreatePresentationModal({
   const [topic, setTopic] = useState('');
   const [slideCount, setSlideCount] = useState<number>(6);
   const [theme, setTheme] = useState<PresentationTheme>('modern-dark');
+  const [textDensity, setTextDensity] = useState<TextDensity>('concise');
   const [context, setContext] = useState('');
 
   // Autopilot specific state
@@ -178,6 +183,7 @@ export default function CreatePresentationModal({
           topic: topic.trim(),
           slideCount,
           theme,
+          textDensity,
           context: mode === 'fsd' ? context.trim() : undefined,
           slidesInput: mode === 'autopilot' ? autopilotSlides : undefined,
           apiKey: clientKey || undefined,
@@ -406,6 +412,68 @@ export default function CreatePresentationModal({
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            {/* Text Density Selector */}
+            <div>
+              <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-2">
+                Množství textu na slidech:
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTextDensity('bullets')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    textDensity === 'bullets'
+                      ? 'bg-cyan-500/15 border-cyan-400 ring-2 ring-cyan-500/30'
+                      : 'bg-zinc-950/60 border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1.5 text-cyan-300 font-bold text-sm">
+                    <ListFilter className="w-4 h-4" />
+                    <span>Odrážky</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Úderné klíčové body a tučné highlighty. Ideální pro přednášení naživo.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTextDensity('concise')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    textDensity === 'concise'
+                      ? 'bg-violet-600/15 border-violet-500 ring-2 ring-violet-500/30'
+                      : 'bg-zinc-950/60 border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1.5 text-violet-400 font-bold text-sm">
+                    <FileText className="w-4 h-4" />
+                    <span>Stručně</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Vyvážený a čistý obsah. 1–2 výstižné věty na kartu či bod.
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTextDensity('detailed')}
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
+                    textDensity === 'detailed'
+                      ? 'bg-emerald-600/15 border-emerald-500 ring-2 ring-emerald-500/30'
+                      : 'bg-zinc-950/60 border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1.5 text-emerald-400 font-bold text-sm">
+                    <BookOpen className="w-4 h-4" />
+                    <span>Detailní</span>
+                  </div>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Hluboký analytický rozbor, reálná fakta, data a maximální kontext.
+                  </p>
+                </button>
               </div>
             </div>
 

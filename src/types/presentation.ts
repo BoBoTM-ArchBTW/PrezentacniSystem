@@ -18,6 +18,8 @@ export type PresentationTheme =
 
 export type CreationMode = 'fsd' | 'autopilot';
 
+export type TextDensity = 'bullets' | 'concise' | 'detailed';
+
 export interface SlideContent {
   id: string;
   layout: SlideLayout;
@@ -51,6 +53,7 @@ export interface SlideContent {
   };
   imageUrl?: string;
   imageCaption?: string;
+  imageSearchQuery?: string;
   speakerNotes?: string;
 }
 
@@ -77,6 +80,7 @@ export interface GeneratePresentationRequest {
   topic: string;
   slideCount: number;
   theme: PresentationTheme;
+  textDensity?: TextDensity;
   context?: string; // For FSD mode
   slidesInput?: AutopilotSlideInput[]; // For Autopilot mode
   apiKey?: string; // Optional client-side override

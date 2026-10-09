@@ -20,7 +20,7 @@ export function getThemeClasses(theme: PresentationTheme) {
         mutedText: 'text-cyan-200/80',
         cardBg: 'bg-slate-900/80 backdrop-blur-3xl border border-cyan-500/30 shadow-[0_0_45px_rgba(6,182,212,0.18)] hover:shadow-[0_0_60px_rgba(6,182,212,0.35)]',
         accentBadge: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.25)]',
-        gradientHeading: 'bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent',
+        gradientHeading: 'bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent pb-2 leading-[1.25] inline-block overflow-visible',
         accentColor: 'text-cyan-400',
         accentBorder: 'border-cyan-400',
         accentBg: 'bg-cyan-500',
@@ -35,7 +35,7 @@ export function getThemeClasses(theme: PresentationTheme) {
         mutedText: 'text-slate-600',
         cardBg: 'bg-white/95 backdrop-blur-3xl border border-slate-200/90 shadow-2xl shadow-orange-500/5 hover:shadow-orange-500/15',
         accentBadge: 'bg-orange-500/15 text-orange-600 border border-orange-500/30 shadow-sm',
-        gradientHeading: 'bg-gradient-to-r from-slate-950 via-orange-600 to-amber-600 bg-clip-text text-transparent',
+        gradientHeading: 'bg-gradient-to-r from-slate-950 via-orange-600 to-amber-600 bg-clip-text text-transparent pb-2 leading-[1.25] inline-block overflow-visible',
         accentColor: 'text-orange-600',
         accentBorder: 'border-orange-500',
         accentBg: 'bg-orange-500',
@@ -50,7 +50,7 @@ export function getThemeClasses(theme: PresentationTheme) {
         mutedText: 'text-amber-200/75',
         cardBg: 'bg-slate-900/80 backdrop-blur-3xl border border-amber-500/30 shadow-[0_0_40px_rgba(251,191,36,0.12)] hover:shadow-[0_0_55px_rgba(251,191,36,0.25)]',
         accentBadge: 'bg-amber-500/15 text-amber-300 border border-amber-500/40 font-serif shadow-[0_0_15px_rgba(251,191,36,0.2)]',
-        gradientHeading: 'bg-gradient-to-r from-amber-100 via-amber-300 to-yellow-500 bg-clip-text text-transparent font-serif',
+        gradientHeading: 'bg-gradient-to-r from-amber-100 via-amber-300 to-yellow-500 bg-clip-text text-transparent font-serif pb-2 leading-[1.25] inline-block overflow-visible',
         accentColor: 'text-amber-400',
         accentBorder: 'border-amber-400',
         accentBg: 'bg-amber-500',
@@ -65,7 +65,7 @@ export function getThemeClasses(theme: PresentationTheme) {
         mutedText: 'text-emerald-200/80',
         cardBg: 'bg-emerald-950/70 backdrop-blur-3xl border border-emerald-500/30 shadow-[0_0_45px_rgba(16,185,129,0.18)] hover:shadow-[0_0_65px_rgba(16,185,129,0.35)]',
         accentBadge: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shadow-[0_0_15px_rgba(16,185,129,0.25)]',
-        gradientHeading: 'bg-gradient-to-r from-emerald-200 via-teal-200 to-cyan-300 bg-clip-text text-transparent',
+        gradientHeading: 'bg-gradient-to-r from-emerald-200 via-teal-200 to-cyan-300 bg-clip-text text-transparent pb-2 leading-[1.25] inline-block overflow-visible',
         accentColor: 'text-emerald-400',
         accentBorder: 'border-emerald-400',
         accentBg: 'bg-emerald-500',
@@ -81,7 +81,7 @@ export function getThemeClasses(theme: PresentationTheme) {
         mutedText: 'text-zinc-400',
         cardBg: 'bg-zinc-900/80 backdrop-blur-3xl border border-violet-500/30 shadow-[0_0_45px_rgba(139,92,246,0.18)] hover:shadow-[0_0_65px_rgba(139,92,246,0.35)]',
         accentBadge: 'bg-violet-500/15 text-violet-300 border border-violet-500/40 shadow-[0_0_15px_rgba(139,92,246,0.25)]',
-        gradientHeading: 'bg-gradient-to-r from-violet-200 via-purple-300 to-pink-300 bg-clip-text text-transparent',
+        gradientHeading: 'bg-gradient-to-r from-violet-200 via-purple-300 to-pink-300 bg-clip-text text-transparent pb-2 leading-[1.25] inline-block overflow-visible',
         accentColor: 'text-violet-400',
         accentBorder: 'border-violet-400',
         accentBg: 'bg-violet-500',
@@ -136,7 +136,7 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
               <LucideIcons.Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '8s' }} />
               Prezentace
             </div>
-            <h1 className={`text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.1] max-w-4xl animate-morphSlide delay-100 ${styles.gradientHeading}`}>
+            <h1 className={`text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.2] pb-3 overflow-visible max-w-4xl animate-morphSlide delay-100 ${styles.gradientHeading}`}>
               {slide.title}
             </h1>
             {slide.subtitle && (
@@ -245,7 +245,7 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
             </h2>
 
             <div className={`px-10 py-14 sm:px-20 sm:py-20 rounded-3xl flex flex-col items-center max-w-3xl w-full animate-boldMorphPop delay-150 transition-all hover:scale-105 duration-500 ${styles.cardBg}`}>
-              <div className={`text-7xl sm:text-9xl md:text-[11rem] font-black tracking-tighter leading-none mb-6 drop-shadow-2xl ${styles.gradientHeading}`}>
+              <div className={`text-7xl sm:text-9xl md:text-[11rem] font-black tracking-tighter leading-[1.15] pb-3 overflow-visible mb-6 drop-shadow-2xl ${styles.gradientHeading}`}>
                 {slide.stat?.value || '95 %'}
               </div>
               <div className="text-2xl sm:text-3xl font-extrabold mb-3">
