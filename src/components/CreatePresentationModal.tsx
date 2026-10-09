@@ -278,7 +278,7 @@ export default function CreatePresentationModal({
                 >
                   <div className="flex items-center gap-2 mb-1.5 text-violet-400 font-bold text-base">
                     <Sparkles className="w-5 h-5" />
-                    <span>FSD (Full Self-Driving)</span>
+                    <span>FSD (Full Self-(D)Prezentace)</span>
                   </div>
                   <p className="text-xs text-zinc-400 leading-relaxed">
                     Zadáte jen téma a volitelný kontext. Gemini samo vymyslí celou strukturu, texty, rozvržení a odrážky.

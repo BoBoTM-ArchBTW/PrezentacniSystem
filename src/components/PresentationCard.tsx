@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Presentation } from '@/types/presentation';
 import {
   Play,
-  FileCode,
+  Edit3,
   Download,
   Copy,
   Trash2,
@@ -14,37 +14,23 @@ import {
   Sliders,
   Calendar,
 } from 'lucide-react';
-import { generateStandaloneHtml } from '@/lib/exportHtml';
 import { exportToJson } from '@/lib/storage';
 
 interface PresentationCardProps {
   presentation: Presentation;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
+  onEdit: (presentation: Presentation) => void;
 }
 
 export default function PresentationCard({
   presentation,
   onDuplicate,
   onDelete,
+  onEdit,
 }: PresentationCardProps) {
   const firstSlide = presentation.slides[0];
   const totalSlides = presentation.slides.length;
-
-  const handleDownloadHtml = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const html = generateStandaloneHtml(presentation);
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${presentation.title.toLowerCase().replace(/[^a-z0-9]/gi, '_')}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleExportJson = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -118,12 +104,17 @@ export default function PresentationCard({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {/* Edit button */}
           <button
-            onClick={handleDownloadHtml}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition-colors"
-            title="Stáhnout standalone HTML (offline prezentace)"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onEdit(presentation);
+            }}
+            className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-violet-300 hover:text-white transition-colors"
+            title="Upravit prezentaci"
           >
-            <FileCode className="w-4 h-4" />
+            <Edit3 className="w-4 h-4" />
           </button>
 
           <button

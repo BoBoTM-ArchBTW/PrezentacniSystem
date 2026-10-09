@@ -12,9 +12,10 @@ import {
 import DashboardHeader from '@/components/DashboardHeader';
 import PresentationCard from '@/components/PresentationCard';
 import CreatePresentationModal from '@/components/CreatePresentationModal';
+import EditPresentationModal from '@/components/EditPresentationModal';
 import {
-  Flame,
   Plus,
+  Upload,
   Loader2,
   Presentation as PresentationIcon,
   PlayCircle,
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   const [presentations, setPresentations] = useState<Presentation[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingPresentation, setEditingPresentation] = useState<Presentation | null>(null);
 
   const loadData = async () => {
     try {
@@ -185,55 +187,48 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-white flex flex-col">
       {/* Top Header */}
-      <DashboardHeader
-        onOpenNewModal={() => setIsCreateModalOpen(true)}
-        onImportJson={handleImportJson}
-      />
+      <DashboardHeader />
 
       {/* Main Dashboard Content */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full space-y-8">
         {/* Banner with modes highlight */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-950/40 via-violet-950/30 to-zinc-900 border border-rose-500/20 p-8 sm:p-10">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-rose-400 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 flex items-center gap-1.5 w-fit">
-              <Flame className="w-3.5 h-3.5" /> Vítejte v FckPowerPoint
-            </span>
+          <div className="relative z-10">
             <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-              Prezentace, které vypadají jako z roku 2026.
+              Prezentace, co vypadají jako z roku 2026.
             </h2>
-            <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-              Žádné nudné slidery. Krásné HTML/CSS prezentace generované pomocí <strong>Gemini AI</strong>, s fluidními Morph animacemi, ovládané šipkami a ESC jako v PowerPointu.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => setIsCreateModalOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-rose-600 hover:opacity-90 text-white font-bold text-sm shadow-lg shadow-rose-600/20 transition-all"
-              >
-                <Plus className="w-4 h-4" />
-                Vytvořit prezentaci
-              </button>
-              {presentations.length === 0 && (
-                <button
-                  onClick={createDemoPresentation}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white font-semibold text-sm border border-white/10 transition-colors"
-                >
-                  <PlayCircle className="w-4 h-4 text-rose-400" />
-                  Vyzkoušet Demo prezentaci
-                </button>
-              )}
-            </div>
           </div>
         </div>
 
         {/* Presentation List Section */}
         <section className="space-y-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <h3 className="text-xl font-bold text-white tracking-tight">Moje Prezentace</h3>
               <span className="text-xs font-bold text-zinc-400 px-2.5 py-0.5 rounded-full bg-zinc-900 border border-white/10">
                 {presentations.length}
               </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white font-medium text-xs border border-white/10 transition-colors">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Importovat JSON</span>
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleImportJson}
+                  className="hidden"
+                />
+              </label>
+
+              <button
+                onClick={() => setIsCreateModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-rose-600 hover:opacity-90 text-white font-bold text-xs shadow-lg shadow-rose-600/20 transition-all"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Nová prezentace</span>
+              </button>
             </div>
           </div>
 
@@ -251,7 +246,7 @@ export default function DashboardPage() {
               <div className="space-y-1">
                 <h4 className="text-xl font-bold text-white">Zatím žádné prezentace</h4>
                 <p className="text-xs sm:text-sm text-zinc-400 max-w-sm">
-                  Vytvořte svou první prezentaci pomocí FSD (Full Self-Driving) nebo režimu Autopilot s podrobným plánem.
+                  Vytvořte svou první prezentaci pomocí FSD (Full Self-(D)Prezentace) nebo režimu Autopilot s podrobným plánem.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -278,6 +273,7 @@ export default function DashboardPage() {
                   presentation={pres}
                   onDuplicate={handleDuplicate}
                   onDelete={handleDelete}
+                  onEdit={(p) => setEditingPresentation(p)}
                 />
               ))}
             </div>
@@ -292,7 +288,7 @@ export default function DashboardPage() {
               Režim FSD vs Autopilot
             </h5>
             <p className="leading-relaxed">
-              <strong>FSD (Full Self-Driving):</strong> Skvělé, když potřebujete prezentaci hned. Zadáte téma a volitelný kontext a AI se postará o celou strukturu, hluboký obsah i šablony.
+              <strong>FSD (Full Self-(D)Prezentace):</strong> Skvělé, když potřebujete prezentaci hned. Zadáte téma a volitelný kontext a AI se postará o celou strukturu, hluboký obsah i šablony.
             </p>
             <p className="leading-relaxed">
               <strong>Autopilot:</strong> Ideální, když máte přesnou představu o jednotlivých slajdech. Můžete definovat obsah pro každý slide a nahrát vlastní obrázky.
@@ -326,6 +322,19 @@ export default function DashboardPage() {
         onClose={() => setIsCreateModalOpen(false)}
         onPresentationCreated={() => loadData()}
       />
+
+      {editingPresentation && (
+        <EditPresentationModal
+          presentation={editingPresentation}
+          isOpen={!!editingPresentation}
+          onClose={() => setEditingPresentation(null)}
+          onSave={async (updated) => {
+            await savePresentation(updated);
+            await loadData();
+            setEditingPresentation(null);
+          }}
+        />
+      )}
     </div>
   );
 }
