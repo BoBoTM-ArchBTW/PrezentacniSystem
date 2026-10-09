@@ -42,7 +42,7 @@ const presentationResponseSchema = {
           bullets: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: '3 až 4 informačně bohaté odrážky s fakty, argumenty a souvislostmi.',
+            description: 'POVINNÉ pro bullet-list, split-image i conclusion: 3 až 4 informačně bohaté odrážky s reálnými fakty a souvislostmi (1-2 věty na odrážku). NIKDY nenechávej prázdné!',
           },
           cards: {
             type: Type.ARRAY,
@@ -106,7 +106,7 @@ const presentationResponseSchema = {
           },
           imageSearchQuery: {
             type: Type.STRING,
-            description: 'Anglický vyhledávací dotaz pro Wikipedii / Wikimedia Commons (např. "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Quantum computer chip"). Vyplňuj VŽDY v angličtině!',
+            description: 'POVINNÉ pro layout split-image: 2 až 4 klíčová slova v angličtině pro vyhledání reálné fotografie na webu (např. "Nothing Ear 1", "Nothing Phone", "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Carl Pei Nothing"). VŽDY konkrétní anglické podstatné jméno/produkt, NIKDY celé české věty!',
           },
           speakerNotes: {
             type: Type.STRING,
@@ -290,9 +290,9 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
   if (layout === 'bullet-list' || layout === 'split-image' || layout === 'conclusion') {
     if (!bullets || bullets.length === 0) {
       bullets = [
-        `Klíčový aspekt tématu "${title}" a jeho reálné dopady v praxi.`,
-        `Důraz na technické provedení, ověřená data a strategické souvislosti.`,
-        `Významný posun a přínos pro celkový kontext ${topic}.`,
+        subtitle ? subtitle : `Klíčový aspekt tématu "${title}" a jeho reálné dopady v praxi.`,
+        `Technické a designové provedení přinášející zásadní posun v rámci tématu "${title}".`,
+        `Strategický význam, ověřené výsledky a přínos pro celkový kontext ${topic}.`,
       ];
     }
   }
@@ -362,11 +362,15 @@ KLÍČOVÁ PRAVIDLA PRO OBSAH (DŮLEŽITÉ):
    - U každého slidu typu "split-image" (a u dalších vizuálních témat) VŽDY uveď "imageSearchQuery" v angličtině (např. "Tesla Model S Plaid interior", "Tesla Supercharger station", "Cyberpunk 2077 Night City skyline", "Quantum computer processor").
 
 3. KAŽDÝ SLIDE MUSÍ BÝT PLNĚ A KVALITNĚ VYPLNĚN:
+   - Pokud je layout "split-image", MUSÍŠ VŽDY:
+     a) Vyplnit pole "imageSearchQuery" s 2 až 4 konkrétními anglickými klíčovými slovy (např. "Nothing Ear 1", "Nothing Phone", "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Carl Pei Nothing"). NIKDY nezadávej dlouhé české věty do hledání obrázků!
+     b) Vyplnit pole "bullets" se 3 až 4 konkrétními odrážkami nabitými reálnými fakty (každá odrážka má 1-2 věty). NIKDY nenechávej odrážky prázdné!
+     c) Vyplnit pole "imageCaption" se stručným českým popiskem obrázku.
    - Pokud je layout "comparison", MUSÍŠ VŽDY detailně vyplnit obě strany ("leftTitle", "leftItems" se 3-4 konkrétními body a "rightTitle", "rightItems" se 3-4 konkrétními body). NIKDY nenechávej prázdné sloupce ani generické názvy "Varianta A"!
    - Pokud je layout "cards-grid", vytvoř 3 nebo 4 karty, kde každá karta má silný název a podrobný text.
    - Pokud je layout "timeline", uveď 3 až 4 konkrétní milníky (např. reálné letopočty či fáze).
    - Pokud je layout "big-stat", uveď reálné ohromující číslo a přesně popiš jeho kontext.
-   - Pokud je layout "bullet-list" nebo "split-image", vytvoř 3-4 silné odrážky.
+   - Pokud je layout "bullet-list", vytvoř 3-4 silné informačně bohaté odrážky.
 
 ${densityInstruction}
 
@@ -421,16 +425,19 @@ Tvým úkolem je rozvinout tyto body do hloubky, doplnit reálná fakta, souvisl
       const userInput = req.slidesInput?.[idx];
       let imageUrl = userInput?.imageUrl;
 
-      // Pokud uživatel nenahrál vlastní obrázek a slide je split-image (nebo model navrhl dotaz), stáhneme webový obrázek ve vysokém rozlišení
+      // Pokud uživatel nenahrál vlastní obrázek a slide je split-image (nebo model navrhl dotaz), stáhneme webový obrázek
       if (!imageUrl && (slideData.layout === 'split-image' || slideData.imageSearchQuery)) {
-        const query = slideData.imageSearchQuery || `${slideData.title} ${req.topic}`;
         try {
-          const webImg = await fetchHighResWebImage(query);
+          const webImg = await fetchHighResWebImage(
+            slideData.imageSearchQuery,
+            slideData.title,
+            req.topic
+          );
           if (webImg) {
             imageUrl = webImg;
           }
         } catch (e) {
-          console.warn(`[Gemini] Chyba při stahování webového obrázku pro "${query}":`, e);
+          console.warn(`[Gemini] Chyba při stahování webového obrázku pro "${slideData.title}":`, e);
         }
       }
 

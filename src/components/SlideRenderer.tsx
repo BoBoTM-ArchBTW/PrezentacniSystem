@@ -100,6 +100,55 @@ function RenderIcon({ name, className }: { name?: string; className?: string }) 
   return <IconComponent className={className || 'w-6 h-6'} />;
 }
 
+// Komponenta pro bezpečné a krásné načtení obrázku s fallbackem
+function SlideImage({
+  src,
+  alt,
+  caption,
+  mutedText,
+  cardBg,
+  accentColor,
+}: {
+  src: string;
+  alt: string;
+  caption?: string;
+  mutedText: string;
+  cardBg: string;
+  accentColor: string;
+}) {
+  const [hasError, setHasError] = React.useState(false);
+
+  if (hasError) {
+    return (
+      <div className={`w-full h-72 sm:h-84 md:h-96 rounded-3xl flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${cardBg}`}>
+        <LucideIcons.Image className={`w-20 h-20 mb-4 opacity-50 ${accentColor}`} />
+        <p className={`text-base font-semibold max-w-xs ${mutedText}`}>
+          {caption || alt || 'Vizuální koncept'}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full relative group">
+      <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl transition-all duration-500 group-hover:scale-105 group-hover:border-white/30 bg-black/40">
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setHasError(true)}
+          className="w-full h-72 sm:h-84 md:h-96 object-cover"
+        />
+      </div>
+      {caption && (
+        <p className={`mt-3 text-center text-xs sm:text-sm font-semibold ${mutedText}`}>
+          {caption}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function SlideRenderer({ slide, theme, index, total }: SlideRendererProps) {
   const styles = getThemeClasses(theme);
 
@@ -179,20 +228,14 @@ export default function SlideRenderer({ slide, theme, index, total }: SlideRende
 
             <div className="md:col-span-5 flex flex-col items-center justify-center animate-boldMorphPop delay-200">
               {slide.imageUrl ? (
-                <div className="w-full relative group">
-                  <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl transition-all duration-500 group-hover:scale-105 group-hover:border-white/30">
-                    <img
-                      src={slide.imageUrl}
-                      alt={slide.title}
-                      className="w-full h-72 sm:h-84 md:h-96 object-cover"
-                    />
-                  </div>
-                  {slide.imageCaption && (
-                    <p className={`mt-3 text-center text-xs sm:text-sm font-semibold ${styles.mutedText}`}>
-                      {slide.imageCaption}
-                    </p>
-                  )}
-                </div>
+                <SlideImage
+                  src={slide.imageUrl}
+                  alt={slide.title}
+                  caption={slide.imageCaption}
+                  mutedText={styles.mutedText}
+                  cardBg={styles.cardBg}
+                  accentColor={styles.accentColor}
+                />
               ) : (
                 <div className={`w-full h-72 sm:h-84 md:h-96 rounded-3xl flex flex-col items-center justify-center p-6 text-center border-2 border-dashed ${styles.cardBg}`}>
                   <LucideIcons.Image className={`w-20 h-20 mb-4 opacity-50 ${styles.accentColor}`} />
