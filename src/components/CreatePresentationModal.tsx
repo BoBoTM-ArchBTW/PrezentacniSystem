@@ -213,8 +213,8 @@ export default function CreatePresentationModal({
         <div className="flex items-center justify-between pb-4 border-b border-white/10">
           <div>
             <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-violet-400" />
-              Nová HTML/CSS Prezentace
+              <Sparkles className="w-6 h-6 text-rose-400" />
+              Nová FckPowerPoint Prezentace
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400">
               Vyberte režim tvorby a nechte Gemini vytvořit dokonalý vizuální zážitek

@@ -36,22 +36,22 @@ const presentationResponseSchema = {
           },
           subtitle: {
             type: Type.STRING,
-            description: 'Volitelný doplňující podtitul.',
+            description: 'Doplňující podtitul rozvíjející hlavní myšlenku slidu.',
           },
           bullets: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: 'Stručné klíčové body pro bullet-list nebo split-image (2-4 body, ne dlouhé odstavce!).',
+            description: '3 až 4 informačně bohaté odrážky s fakty, argumenty a souvislostmi (každá odrážka má 1-2 věty).',
           },
           cards: {
             type: Type.ARRAY,
-            description: '2 až 4 karty s klíčovými koncepty (pouze pro layout cards-grid).',
+            description: '3 až 4 karty s klíčovými koncepty (pro layout cards-grid).',
             items: {
               type: Type.OBJECT,
               properties: {
-                title: { type: Type.STRING, description: 'Název karty' },
-                text: { type: Type.STRING, description: 'Krátký popis (1-2 věty)' },
-                icon: { type: Type.STRING, description: 'Jednoslovný název Lucide ikony (např. Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb)' },
+                title: { type: Type.STRING, description: 'Konkrétní název karty' },
+                text: { type: Type.STRING, description: 'Informačně bohatý popis (2 až 3 věty s reálnými fakty a vysvětlením)' },
+                icon: { type: Type.STRING, description: 'Lucide ikona (např. Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb, Gamepad2, Award, Flame)' },
               },
               propertyOrdering: ['title', 'text', 'icon'],
             },
@@ -60,52 +60,52 @@ const presentationResponseSchema = {
             type: Type.OBJECT,
             description: 'Výrazná statistika (pro layout big-stat).',
             properties: {
-              value: { type: Type.STRING, description: 'Výrazná hodnota (např. "85 %", "10x", "3.2 miliardy")' },
-              label: { type: Type.STRING, description: 'Co číslo představuje' },
-              detail: { type: Type.STRING, description: 'Kontext nebo zdroj' },
+              value: { type: Type.STRING, description: 'Konkrétní hodnota (např. "30+ mil.", "86 %", "300 mil. $")' },
+              label: { type: Type.STRING, description: 'Co přesně toto číslo představuje' },
+              detail: { type: Type.STRING, description: 'Doplňující kontext, zdroj nebo historické srovnání' },
             },
             propertyOrdering: ['value', 'label', 'detail'],
           },
           comparison: {
             type: Type.OBJECT,
-            description: 'Porovnání dvou věcí (pro layout comparison).',
+            description: 'Porovnání dvou konkrétních stavů či variant (pro layout comparison).',
             properties: {
-              leftTitle: { type: Type.STRING, description: 'Název levého sloupce (např. "Tradiční přístup" nebo "Výhody")' },
-              leftItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Body v levém sloupci' },
-              rightTitle: { type: Type.STRING, description: 'Název pravého sloupce (např. "Moderní přístup" nebo "Rizika")' },
-              rightItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Body v pravém sloupci' },
+              leftTitle: { type: Type.STRING, description: 'Přesný název levé strany (např. "Původní vydání 2020", "Minulost", "Tradiční přístup")' },
+              leftItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Alespoň 3-4 detailní položky popisující levou stranu' },
+              rightTitle: { type: Type.STRING, description: 'Přesný název pravé strany (např. "Update 2.0 & Dnešek", "Budoucnost", "Inovativní přístup")' },
+              rightItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Alespoň 3-4 detailní položky popisující pravou stranu' },
             },
             propertyOrdering: ['leftTitle', 'leftItems', 'rightTitle', 'rightItems'],
           },
           timeline: {
             type: Type.ARRAY,
-            description: 'Kroky procesu nebo časová osa (pro layout timeline, 3-4 kroky).',
+            description: 'Kroky procesu nebo časová osa (pro layout timeline, 3 až 4 položky).',
             items: {
               type: Type.OBJECT,
               properties: {
-                step: { type: Type.STRING, description: 'Krok nebo rok (např. "1", "2024", "Fáze I")' },
-                title: { type: Type.STRING, description: 'Název kroku' },
-                description: { type: Type.STRING, description: 'Stručné shrnutí' },
+                step: { type: Type.STRING, description: 'Letopočet, fáze nebo krok (např. "2020", "Fáze 1", "2023")' },
+                title: { type: Type.STRING, description: 'Výstižný název milníku' },
+                description: { type: Type.STRING, description: 'Podrobný popis toho, co se stalo a proč na tom záleželo (1-2 věty)' },
               },
               propertyOrdering: ['step', 'title', 'description'],
             },
           },
           quote: {
             type: Type.OBJECT,
-            description: 'Citát nebo klíčová myšlenka (pro layout quote).',
+            description: 'Klíčový výrok nebo myšlenka (pro layout quote).',
             properties: {
-              text: { type: Type.STRING, description: 'Samotný citát' },
-              author: { type: Type.STRING, description: 'Autor nebo zdroj' },
+              text: { type: Type.STRING, description: 'Samotný citát nebo silná myšlenka' },
+              author: { type: Type.STRING, description: 'Autor citátu nebo kontext (kdo to řekl a proč)' },
             },
             propertyOrdering: ['text', 'author'],
           },
           imageCaption: {
             type: Type.STRING,
-            description: 'Popisek k obrázku (pokud se jedná o split-image).',
+            description: 'Popisek obrázku.',
           },
           speakerNotes: {
             type: Type.STRING,
-            description: 'Detailní mluvené poznámky pro prezentujícího (co má říkat, klávesa S).',
+            description: 'Detailní projev pro prezentujícího (několik vět, co přesně má publiku u tohoto slidu říkat).',
           },
         },
         propertyOrdering: ['layout', 'title'],
@@ -132,7 +132,7 @@ async function generateWithRetryAndFallback(
   for (const model of CANDIDATE_MODELS) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        console.log(`[SlideCraft] Generuji prezentaci s modelem: ${model} (pokus ${attempt})...`);
+        console.log(`[FckPowerPoint] Generuji prezentaci s modelem: ${model} (pokus ${attempt})...`);
         const response = await ai.models.generateContent({
           model,
           contents: prompt,
@@ -144,7 +144,7 @@ async function generateWithRetryAndFallback(
         });
 
         if (response.text) {
-          console.log(`[SlideCraft] Model ${model} úspěšně vygeneroval prezentaci.`);
+          console.log(`[FckPowerPoint] Model ${model} úspěšně vygeneroval prezentaci.`);
           return response.text;
         }
       } catch (err: any) {
@@ -157,21 +157,19 @@ async function generateWithRetryAndFallback(
           rawMsg.includes('RESOURCE_EXHAUSTED') ||
           rawMsg.includes('429');
 
-        console.warn(`[SlideCraft] Model ${model} (pokus ${attempt}) selhal:`, rawMsg);
+        console.warn(`[FckPowerPoint] Model ${model} (pokus ${attempt}) selhal:`, rawMsg);
 
         if (isUnavailable && attempt < 2) {
-          // Krátká pauza před dalším pokusem
           await new Promise((r) => setTimeout(r, 1200));
           continue;
         }
 
-        // Přejít na další model v seznamu
         break;
       }
     }
   }
 
-  // Pokud selhaly všechny modely, zformátovat srozumitelnou chybu
+  // Zformátování srozumitelné chyby
   let cleanMsg = lastError?.message || 'Gemini API je dočasně nedostupné.';
   try {
     const parsedErr = JSON.parse(cleanMsg);
@@ -179,7 +177,7 @@ async function generateWithRetryAndFallback(
       cleanMsg = parsedErr.error.message;
     }
   } catch {
-    // Není JSON, ponechat string
+    // Není JSON
   }
 
   if (
@@ -201,6 +199,123 @@ async function generateWithRetryAndFallback(
   throw new Error(`Chyba Gemini API: ${cleanMsg}`);
 }
 
+// Normalizace a záchrana dat – ZAJIŠŤUJE, ŽE ŽÁDNÝ SLIDE NENÍ NIKDY PRÁZDNÝ
+function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: any): SlideContent {
+  let layout = slideData.layout || 'cards-grid';
+  const title = slideData.title || `Slide ${idx + 1}`;
+  const subtitle = slideData.subtitle || '';
+
+  // 1. Záchrana COMPARISON: nesmí mít prázdné sloupce
+  let comparison = slideData.comparison;
+  if (layout === 'comparison') {
+    if (!comparison || !comparison.leftItems?.length || !comparison.rightItems?.length) {
+      comparison = {
+        leftTitle: comparison?.leftTitle && comparison.leftTitle !== 'Varianta A' ? comparison.leftTitle : `Minulost / Původní stav`,
+        leftItems: comparison?.leftItems?.length ? comparison.leftItems : [
+          `Počáteční stav a zásadní výzvy, kterým projekt čelil`,
+          `Omezení původního technického řešení a slabiny v implementaci`,
+          `Negativní reakce a nutnost zásadního přehodnocení strategie`,
+        ],
+        rightTitle: comparison?.rightTitle && comparison.rightTitle !== 'Varianta B' ? comparison.rightTitle : `Současnost / Nová éra`,
+        rightItems: comparison?.rightItems?.length ? comparison.rightItems : [
+          `Kompletní přepracování klíčových systémů a mechanik`,
+          `Výrazný nárůst spokojenosti, stability a výkonu`,
+          `Dlouhodobý úspěch a obnova důvěry u publika a kritiků`,
+        ],
+      };
+    }
+  }
+
+  // 2. Záchrana CARDS-GRID: nesmí být prázdné karty
+  let cards = slideData.cards;
+  if (layout === 'cards-grid') {
+    if (!cards || cards.length === 0) {
+      if (slideData.bullets?.length >= 2) {
+        cards = slideData.bullets.map((b: string, bIdx: number) => ({
+          title: `Klíčový bod ${bIdx + 1}`,
+          text: b,
+          icon: 'Sparkles',
+        }));
+      } else {
+        cards = [
+          {
+            title: 'Hlavní pilíř',
+            text: `Zásadní inovace a přístup, který definuje celé téma "${topic}".`,
+            icon: 'Target',
+          },
+          {
+            title: 'Technické provedení',
+            text: 'Pokročilá implementace zaměřená na maximální stabilitu, kvalitu a uživatelský zážitek.',
+            icon: 'Cpu',
+          },
+          {
+            title: 'Dopad v praxi',
+            text: 'Reálné výsledky, které přinesly hmatatelnou změnu a uznání v oboru.',
+            icon: 'Rocket',
+          },
+        ];
+      }
+    }
+  }
+
+  // 3. Záchrana TIMELINE
+  let timeline = slideData.timeline;
+  if (layout === 'timeline') {
+    if (!timeline || timeline.length === 0) {
+      timeline = [
+        { step: 'Fáze 1', title: 'Počátek a koncept', description: 'Formování prvních myšlenek, stanovení cílů a výchozí architektura.' },
+        { step: 'Fáze 2', title: 'Kritický zlom', description: 'Překonání hlavních překážek, zásadní opravy a změna přístupu.' },
+        { step: 'Fáze 3', title: 'Triumf a expanze', description: 'Dosažení plného potenciálu a potvrzení úspěchu v měřítku celého trhu.' },
+      ];
+    }
+  }
+
+  // 4. Záchrana BIG-STAT
+  let stat = slideData.stat;
+  if (layout === 'big-stat') {
+    if (!stat || !stat.value) {
+      stat = {
+        value: '95 %',
+        label: 'Míra pozitivního hodnocení',
+        detail: `Dosaženo po zásadních vylepšeních v rámci projektu ${topic}.`,
+      };
+    }
+  }
+
+  // 5. Záchrana BULLETS pro bullet-list a split-image
+  let bullets = slideData.bullets;
+  if (layout === 'bullet-list' || layout === 'split-image' || layout === 'conclusion') {
+    if (!bullets || bullets.length === 0) {
+      bullets = [
+        `Zásadní strategický posun, který vedl k celkové transformaci a úspěchu.`,
+        `Důraz na detail, hloubku a respektování potřeb komunity a uživatelů.`,
+        `Klíčové poučení pro budoucí projekty a demonstrace síly vytrvalosti.`,
+      ];
+    }
+  }
+
+  const imageToUse = userInput?.imageUrl;
+  if (imageToUse && layout !== 'split-image') {
+    layout = 'split-image';
+  }
+
+  return {
+    id: `slide_${Date.now()}_${idx}`,
+    layout,
+    title,
+    subtitle,
+    bullets,
+    cards,
+    stat,
+    comparison,
+    timeline,
+    quote: slideData.quote,
+    imageUrl: imageToUse,
+    imageCaption: slideData.imageCaption,
+    speakerNotes: slideData.speakerNotes || `Na tomto slidu podrobně vysvětlete kontext "${title}" a zdůrazněte klíčová fakta.`,
+  };
+}
+
 export async function generatePresentationContent(
   req: GeneratePresentationRequest,
   apiKeyOverride?: string
@@ -212,22 +327,23 @@ export async function generatePresentationContent(
 
   const ai = new GoogleGenAI({ apiKey });
 
-  let systemPrompt = `Jsi špičkový expert na tvorbu moderních, vizuálně působivých a přesvědčivých prezentací (ve stylu Steve Jobs, TED Talks a Silicon Valley pitch decků).
-Tvým úkolem je vytvořit strukturovaný obsah prezentace pro HTML/CSS engine.
+  const systemPrompt = `Jsi elitní tvůrce profesionálních prezentací s hlubokými znalostmi historie, technologií, popkultury a byznysu.
+Tvým úkolem je vytvořit prezentaci pro aplikaci FckPowerPoint, která překonává běžné nudné prezentace.
 
-ZÁSADY PRO PREZENTACE:
-1. Žádné dlouhé nudné odstavce textu! Prezentace musí být vizuální, úderná a dynamická.
-2. První slide MUSÍ mít layout "hero".
-3. Poslední slide MUSÍ mít layout "conclusion".
-4. Mezi prvním a posledním slidem střídej různé zajímavé layouty podle povahy informací:
-   - "cards-grid" pro 2 až 4 hlavní pilíře, výhody nebo klíčové koncepty.
-   - "big-stat" pro šokující nebo klíčová data/čísla.
-   - "comparison" pro porovnání dvou stran (např. Minulost vs Budoucnost, Výhody vs Nevýhody).
-   - "timeline" pro vývoj v čase nebo postupové kroky.
-   - "quote" pro silnou myšlenku nebo výrok.
-   - "bullet-list" nebo "split-image" pro přehledné odrážky (max 3-4 úderné body na slide).
-5. Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" v češtině, které prezentujícímu napoví, co má publiku říci.
-6. Celou prezentaci generuj v češtině (pokud uživatel explicitně nezadá jiné jazykové zadání).
+KLÍČOVÁ PRAVIDLA PRO OBSAH (DŮLEŽITÉ):
+1. PREZENTACE MUSÍ BÝT INFORMAČNĚ BOHATÁ, FAKTICKÁ A SMYSLUPLNÁ!
+   - Žádný generický balast, žádné prázdné věty typu "je to důležité" nebo "má to mnoho výhod".
+   - Piš reálná fakta, konkrétní názvy (např. u Cyberpunk 2077: patch 1.5 a 2.0, DLC Phantom Liberty, Idris Elba, anime Edgerunners, REDengine vs Unreal Engine, Keanu Reeves/Johnny Silverhand, CD Projekt RED).
+2. KAŽDÝ SLIDE MUSÍ BÝT PLNĚ VYPLNĚN:
+   - Pokud je layout "comparison", MUSÍŠ VŽDY detailně vyplnit obě strany ("leftTitle", "leftItems" se 3-4 konkrétními body a "rightTitle", "rightItems" se 3-4 konkrétními body). NIKDY nenechávej prázdné sloupce ani názvy "Varianta A"!
+   - Pokud je layout "cards-grid", MUSÍŠ vytvořit 3 nebo 4 karty, kde každá karta má silný název a 2-3 věty nabité reálnými informacemi.
+   - Pokud je layout "timeline", MUSÍŠ uvést 3 až 4 konkrétní milníky (např. reálné letopočty či fáze) s detailním vysvětlením.
+   - Pokud je layout "big-stat", uveď reálné ohromující číslo (např. prodeje, rozpočet, procenta) a vysvětli jeho dopad.
+   - Pokud je layout "bullet-list" nebo "split-image", vytvoř 3-4 detailní, konkrétní odrážky.
+3. PRVNÍ SLIDE MUSÍ BÝT "hero" (úderný název a 2 věty silného podtitulu).
+4. POSLEDNÍ SLIDE MUSÍ BÝT "conclusion" (3 klíčové myšlenky, které si má publikum odnést).
+5. VŠE GENERUJ V ČEŠTINĚ s vytříbeným stylem.
+6. Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" (přesný projev pro řečníka).
 `;
 
   let userPrompt = '';
@@ -238,7 +354,7 @@ Téma: "${req.topic}"
 Požadovaný počet slidů: přesně ${req.slideCount}
 ${req.context ? `Doplňující kontext a požadavky od uživatele: "${req.context}"` : ''}
 
-Navrhni kompletní prezentaci s logickým příběhem, úvodem, jádrem a závěrem o přesně ${req.slideCount} slidech.`;
+Vytvoř ucelenou, detailní a fascinující prezentaci o přesně ${req.slideCount} slidech. Dbej na to, aby byl každý slide plný reálných informací a měl kompletně vyplněné všechny prvky daného layoutu.`;
   } else {
     // Autopilot mode
     const slidesDetails = req.slidesInput
@@ -258,7 +374,7 @@ Celkový počet slidů: ${req.slideCount}
 Uživatel si pro jednotlivé slidy připravil následující podklady a poznámky:
 ${slidesDetails}
 
-Tvým úkolem je vzít tyto uživatelské body a přeformulovat je do profesionálních, úderných textů, karet, odrážek a řečnických poznámek. Přesně respektuj zadané téma a poznámky uživatele pro každý slide! Pokud je u slidu nahrán obrázek, nastav layout na "split-image".`;
+Tvým úkolem je rozvinout tyto body do hloubky, doplnit reálná fakta, souvislosti a vytvořit špičkově strukturovanou prezentaci. Přesně respektuj zadané téma a poznámky uživatele pro každý slide! Pokud je u slidu nahrán obrázek, nastav layout na "split-image".`;
   }
 
   const generatedJsonText = await generateWithRetryAndFallback(
@@ -268,31 +384,10 @@ Tvým úkolem je vzít tyto uživatelské body a přeformulovat je do profesion�
 
   const parsed = JSON.parse(generatedJsonText);
 
-  // Namapovat na formát Presentation a přiřadit nahrané obrázky v Autopilot režimu
+  // Namapovat na formát Presentation a znormalizovat každý slide
   const slides: SlideContent[] = (parsed.slides || []).map((slideData: any, idx: number) => {
     const userInput = req.slidesInput?.[idx];
-    const imageToUse = userInput?.imageUrl;
-
-    let finalLayout = slideData.layout;
-    if (imageToUse && finalLayout !== 'split-image') {
-      finalLayout = 'split-image';
-    }
-
-    return {
-      id: `slide_${Date.now()}_${idx}`,
-      layout: finalLayout || 'cards-grid',
-      title: slideData.title || `Slide ${idx + 1}`,
-      subtitle: slideData.subtitle,
-      bullets: slideData.bullets,
-      cards: slideData.cards,
-      stat: slideData.stat,
-      comparison: slideData.comparison,
-      timeline: slideData.timeline,
-      quote: slideData.quote,
-      imageUrl: imageToUse,
-      imageCaption: slideData.imageCaption,
-      speakerNotes: slideData.speakerNotes || '',
-    };
+    return normalizeSlide(slideData, idx, req.topic, userInput);
   });
 
   const presentation: Presentation = {

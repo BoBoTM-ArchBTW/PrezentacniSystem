@@ -2,7 +2,7 @@
 
 import React from 'react';
 import {
-  Sparkles,
+  Flame,
   Plus,
   Settings,
   Database,
@@ -32,13 +32,13 @@ export default function DashboardHeader({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         {/* Brand */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-violet-600 via-indigo-500 to-pink-500 flex items-center justify-center shadow-lg shadow-violet-600/30">
-            <Sparkles className="w-5 h-5 text-white" />
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-600 via-violet-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-rose-600/25">
+            <Flame className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-white tracking-tight">SlideCraft</h1>
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
+              <h1 className="text-xl font-black text-white tracking-tight">FckPowerPoint</h1>
+              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
                 HTML & CSS
               </span>
             </div>
@@ -94,7 +94,7 @@ export default function DashboardHeader({
           {/* Primary CTA */}
           <button
             onClick={onOpenNewModal}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-rose-600 hover:opacity-90 text-white font-bold text-sm shadow-lg shadow-violet-600/25 transition-all transform hover:-translate-y-0.5"
           >
             <Plus className="w-4 h-4" />
             <span>Nová prezentace</span>

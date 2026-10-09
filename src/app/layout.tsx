@@ -9,8 +9,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'SlideCraft - Moderní HTML/CSS Prezentační Systém',
-  description: 'Tvořte a promítejte úchvatné HTML/CSS prezentace poháněné Gemini API a synchronizované přes Supabase.',
+  title: 'FckPowerPoint — Moderní HTML/CSS Prezentační Systém',
+  description: 'Konec nudným prezentacím. Tvořte a promítejte úchvatné HTML/CSS prezentace poháněné Gemini API a synchronizované přes Supabase.',
 };
 
 export default function RootLayout({

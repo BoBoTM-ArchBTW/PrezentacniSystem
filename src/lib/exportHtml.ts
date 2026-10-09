@@ -225,7 +225,7 @@ export function generateStandaloneHtml(presentation: Presentation): string {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(presentation.title)} - Prezentace</title>
+  <title>${escapeHtml(presentation.title)} • FckPowerPoint</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
@@ -256,7 +256,7 @@ export function generateStandaloneHtml(presentation: Presentation): string {
       background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.03) 0%, transparent 60%);
     }
 
-    /* Slides */
+    /* PowerPoint Morph-style Slides */
     .slide {
       position: absolute;
       inset: 0;
@@ -266,13 +266,15 @@ export function generateStandaloneHtml(presentation: Presentation): string {
       padding: 4rem 6rem;
       opacity: 0;
       pointer-events: none;
-      transform: scale(0.96) translateY(20px);
-      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: scale(0.95) translateY(24px);
+      filter: blur(8px);
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .slide.active {
       opacity: 1;
       pointer-events: auto;
       transform: scale(1) translateY(0);
+      filter: blur(0);
     }
 
     /* Typography */
