@@ -628,3 +628,61 @@ Respektuj poznámky uživatele pro každý slide. Každý slide musí mít unik�
 
   return presentation;
 }
+
+/**
+ * Převede surové chyby z Gemini API na přehledná hlášení v češtině,
+ * včetně informací o obnovení limitů u chyb 429 RESOURCE_EXHAUSTED.
+ */
+export function formatGeminiError(error: any): string {
+  let message =
+    error?.message ||
+    (typeof error === 'string' ? error : 'Nastala neočekávaná chyba při komunikaci s Gemini API.');
+
+  // Pokud je message serializovaný JSON z Google API
+  try {
+    const parsed = JSON.parse(message);
+    if (parsed?.error?.message) {
+      message = parsed.error.message;
+    }
+  } catch {}
+
+  const lower = message.toLowerCase();
+
+  // Vyčerpání kvóty / limitu (429 RESOURCE_EXHAUSTED)
+  if (
+    lower.includes('resource_exhausted') ||
+    lower.includes('quota exceeded') ||
+    lower.includes('429') ||
+    lower.includes('rate limit') ||
+    lower.includes('too many requests') ||
+    lower.includes('quota metric')
+  ) {
+    return `Byl vyčerpán bezplatný limit (kvóta) Gemini API (chyba 429 RESOURCE_EXHAUSTED).
+
+• Minutový limit (15 dotazů / min): Obnoví se automaticky během 1 až 2 minut.
+• Denní limit (1 500 dotazů / den): Obnovuje se každý den o půlnoci PST (v 9:00 ráno našeho času CEST).
+
+Tip: Pokud potřebujete generovat ihned bez čekání, můžete použít vlastní Gemini API klíč z Google AI Studio.`;
+  }
+
+  // Přetížení serverů Google (503 UNAVAILABLE)
+  if (
+    lower.includes('503') ||
+    lower.includes('high demand') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded')
+  ) {
+    return 'Servery Google Gemini jsou momentálně přetíženy vysokou celosvětovou poptávkou (Chyba 503). Chvilku počkejte a zkuste to znovu.';
+  }
+
+  // Neplatný API klíč
+  if (
+    lower.includes('api_key_invalid') ||
+    lower.includes('invalid api key') ||
+    lower.includes('api key not valid')
+  ) {
+    return 'Zadaný Gemini API klíč je neplatný nebo expiroval. Zkontrolujte prosím svůj klíč v Google AI Studio.';
+  }
+
+  return message;
+}

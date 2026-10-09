@@ -25,6 +25,7 @@ function PresentationContent() {
   const [isOverviewOpen, setIsOverviewOpen] = useState(false);
   const [isNotesOpen, setIsNotesOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isUiVisible, setIsUiVisible] = useState(true);
 
   useEffect(() => {
     async function loadData() {
@@ -33,6 +34,7 @@ function PresentationContent() {
         const data = await getPresentation(presentationId);
         if (data) {
           setPresentation(data);
+          setCurrentSlideIndex(0);
         }
       } catch (err) {
         console.error('Failed to load presentation:', err);
@@ -40,8 +42,28 @@ function PresentationContent() {
         setLoading(false);
       }
     }
+    setCurrentSlideIndex(0);
     loadData();
   }, [presentationId]);
+
+  // Synchronizované schování kurzoru i spodního ovládacího doku po 4 sekundách nečinnosti
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+
+    const handleMouseMove = () => {
+      setIsUiVisible(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        setIsUiVisible(false);
+      }, 4000);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      clearTimeout(timer);
+    };
+  }, []);
 
   const totalSlides = presentation?.slides?.length || 0;
 
@@ -66,6 +88,7 @@ function PresentationContent() {
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
+    setCurrentSlideIndex(0);
     router.push('/');
   }, [router]);
 
@@ -74,7 +97,7 @@ function PresentationContent() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (isEditOpen) {
-          setIsEditOpen(false);
+          // EditPresentationModal handles its own save on ESC
           return;
         }
         if (isOverviewOpen) {
@@ -86,6 +109,21 @@ function PresentationContent() {
           return;
         }
         handleExit();
+        return;
+      }
+
+      // Klávesa F pro celou obrazovku (Fullscreen)
+      if (e.key === 'f' || e.key === 'F') {
+        const target = e.target as HTMLElement;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+          return;
+        }
+        e.preventDefault();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
         return;
       }
 
@@ -141,7 +179,7 @@ function PresentationContent() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleNext, handlePrev, handleExit, isOverviewOpen, isNotesOpen, totalSlides]);
+  }, [handleNext, handlePrev, handleExit, isOverviewOpen, isNotesOpen, isEditOpen, totalSlides]);
 
   const handleExportHtml = () => {
     if (!presentation) return;
@@ -189,7 +227,11 @@ function PresentationContent() {
   const progressPercent = totalSlides > 1 ? (currentSlideIndex / (totalSlides - 1)) * 100 : 100;
 
   return (
-    <main className={`relative w-screen h-screen overflow-hidden ${themeClasses.bg}`}>
+    <main
+      className={`relative w-screen h-screen overflow-hidden ${themeClasses.bg} ${
+        !isUiVisible ? 'cursor-none' : 'cursor-default'
+      }`}
+    >
       {/* Top Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-1 z-40 bg-white/5">
         <div
@@ -222,6 +264,7 @@ function PresentationContent() {
         onToggleEdit={() => setIsEditOpen(true)}
         onExit={handleExit}
         onExportHtml={handleExportHtml}
+        isVisible={isUiVisible}
       />
 
       {/* Slide Overview Grid (Key O) */}

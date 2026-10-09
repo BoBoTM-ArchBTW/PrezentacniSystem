@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X,
   Sparkles,
@@ -63,8 +63,6 @@ export default function EditPresentationModal({
     setSlides(presentation.slides || []);
     setActiveIdx(Math.min(initialSlideIndex, (presentation.slides || []).length - 1));
   }, [presentation, initialSlideIndex, isOpen]);
-
-  if (!isOpen) return null;
 
   const currentSlide = slides[activeIdx] || slides[0];
 
@@ -135,7 +133,7 @@ export default function EditPresentationModal({
     }
   };
 
-  const handleSaveAll = async () => {
+  const handleSaveAll = useCallback(async () => {
     setIsSaving(true);
     try {
       const updatedPresentation: Presentation = {
@@ -151,11 +149,29 @@ export default function EditPresentationModal({
     } finally {
       setIsSaving(false);
     }
-  };
+  }, [presentation, title, slides, onSave, onClose]);
+
+  // Automatické uložení a zavření při stisku ESC
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleSaveAll();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [isOpen, handleSaveAll]);
+
+  if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="bg-zinc-900 border border-white/10 rounded-3xl max-w-4xl w-full p-5 sm:p-7 max-h-[92vh] flex flex-col shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-xl animate-modal-backdrop">
+      <div className="bg-zinc-900 border border-white/15 rounded-3xl max-w-4xl w-full p-5 sm:p-7 max-h-[92vh] flex flex-col shadow-2xl shadow-violet-950/40 animate-modal-content space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
           <div className="space-y-1 flex-1 mr-4">
@@ -249,9 +265,10 @@ export default function EditPresentationModal({
             </form>
 
             {aiError && (
-              <p className="text-xs text-red-400 flex items-center gap-1.5 mt-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {aiError}
-              </p>
+              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-xs text-red-300 flex items-start gap-2.5 mt-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <div className="whitespace-pre-line leading-relaxed">{aiError}</div>
+              </div>
             )}
           </div>
 

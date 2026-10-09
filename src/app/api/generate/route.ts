@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generatePresentationContent } from '@/lib/gemini';
+import { generatePresentationContent, formatGeminiError } from '@/lib/gemini';
 import { GeneratePresentationRequest } from '@/types/presentation';
 
 export async function POST(req: NextRequest) {
@@ -18,27 +18,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(presentation);
   } catch (error: any) {
     console.error('[API /api/generate Error]:', error?.message || error);
-    let message = error?.message || 'Nastala neočekávaná chyba při komunikaci s Gemini API.';
-
-    // Pokud je message serializovaný JSON z Google API
-    try {
-      const parsed = JSON.parse(message);
-      if (parsed?.error?.message) {
-        message = parsed.error.message;
-      }
-    } catch {
-      // Není JSON
-    }
-
-    if (
-      message.includes('503') ||
-      message.includes('high demand') ||
-      message.includes('UNAVAILABLE')
-    ) {
-      message =
-        'Servery Google Gemini jsou momentálně přetíženy vysokou poptávkou (Chyba 503). Chvilku počkejte a zkuste to znovu.';
-    }
-
+    const message = formatGeminiError(error);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

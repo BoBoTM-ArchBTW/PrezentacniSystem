@@ -22,7 +22,7 @@ export default function SlideOverviewGrid({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex flex-col p-6 sm:p-12 overflow-y-auto animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-2xl flex flex-col p-6 sm:p-12 overflow-y-auto animate-modal-backdrop">
       {/* Header */}
       <div className="flex items-center justify-between pb-6 border-b border-white/10 max-w-7xl mx-auto w-full">
         <div>

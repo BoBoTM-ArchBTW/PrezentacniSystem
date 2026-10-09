@@ -298,7 +298,7 @@ export default function DashboardPage() {
           <div className="space-y-2">
             <h5 className="font-bold text-zinc-200 flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-indigo-400" />
-              PowerPoint Ovládání s Morph přechody
+              Ovládání
             </h5>
             <ul className="space-y-1 text-zinc-400">
               <li>• <strong>Šipky vpravo / vlevo</strong> nebo Mezerník – plynulý přechod s fluidní animací</li>

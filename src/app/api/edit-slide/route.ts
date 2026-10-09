@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI, Type } from '@google/genai';
 import { SlideContent, SlideLayout } from '@/types/presentation';
 import { fetchHighResWebImage } from '@/lib/webImages';
-import { normalizeSlide } from '@/lib/gemini';
+import { normalizeSlide, formatGeminiError } from '@/lib/gemini';
 
 const singleSlideSchema = {
   type: Type.OBJECT,
@@ -202,8 +202,9 @@ Pravidla:
     return NextResponse.json({ slide: normalized });
   } catch (err: any) {
     console.error('Chyba při úpravě slidu:', err);
+    const message = formatGeminiError(err);
     return NextResponse.json(
-      { error: err?.message || 'Nastala chyba při úpravě slidu pomocí AI.' },
+      { error: message },
       { status: 500 }
     );
   }

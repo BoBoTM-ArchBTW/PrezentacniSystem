@@ -23,6 +23,7 @@ interface PresentationControlsProps {
   onToggleEdit: () => void;
   onExit: () => void;
   onExportHtml: () => void;
+  isVisible?: boolean;
 }
 
 export default function PresentationControls({
@@ -35,27 +36,9 @@ export default function PresentationControls({
   onToggleEdit,
   onExit,
   onExportHtml,
+  isVisible = true,
 }: PresentationControlsProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    const handleMouseMove = () => {
-      setIsVisible(true);
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        setIsVisible(false);
-      }, 3500);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      clearTimeout(timer);
-    };
-  }, []);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
