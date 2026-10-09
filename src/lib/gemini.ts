@@ -1,5 +1,10 @@
 import { GoogleGenAI, Type } from '@google/genai';
-import { GeneratePresentationRequest, Presentation, SlideContent } from '@/types/presentation';
+import {
+  GeneratePresentationRequest,
+  Presentation,
+  SlideContent,
+  TextDensity,
+} from '@/types/presentation';
 import { fetchHighResWebImage } from '@/lib/webImages';
 
 // Schéma pro strukturovaný výstup z Gemini
@@ -37,24 +42,35 @@ const presentationResponseSchema = {
           },
           subtitle: {
             type: Type.STRING,
-            description: 'Doplňující podtitul rozvíjející hlavní myšlenku slidu.',
+            description: 'Doplňující podtitul rozvíjející hlavní myšlenku slidu (max 1 stručná věta).',
           },
           bullets: {
             type: Type.ARRAY,
             items: { type: Type.STRING },
-            description: 'POVINNÉ pro bullet-list, split-image i conclusion: 3 až 4 informačně bohaté odrážky s reálnými fakty a souvislostmi (1-2 věty na odrážku). NIKDY nenechávej prázdné!',
+            description:
+              'POVINNÉ pro každý slide: 3 až 4 úderné odrážky. V režimu ODRÁŽKY/MINIMÁLNÍ má každá odrážka POUZE 4-10 slov v heslovité formě!',
           },
           cards: {
             type: Type.ARRAY,
-            description: '3 až 4 karty s klíčovými koncepty (pro layout cards-grid).',
+            description:
+              '3 až 4 karty (pro layout cards-grid). V režimu ODRÁŽKY/MINIMÁLNÍ má text každé karty max 5-10 slov!',
             items: {
               type: Type.OBJECT,
               properties: {
-                title: { type: Type.STRING, description: 'Konkrétní název karty' },
-                text: { type: Type.STRING, description: 'Informačně bohatý popis s reálnými fakty a vysvětlením' },
-                icon: { type: Type.STRING, description: 'Lucide ikona (např. Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb, Gamepad2, Award, Flame, Battery, Globe, Car, BarChart)' },
+                title: { type: Type.STRING, description: 'Konkrétní název karty (2-3 slova)' },
+                text: {
+                  type: Type.STRING,
+                  description:
+                    'Popis karty (při režimu ODRÁŽKY POUZE 5-10 slov, při Stručně 1-2 věty do 16 slov, při Detailním bohatý rozbor)',
+                },
+                icon: {
+                  type: Type.STRING,
+                  description:
+                    'Lucide ikona (Sparkles, Zap, Shield, Cpu, Target, Rocket, Lightbulb, Gamepad2, Award, Flame, Battery, Globe, Car, BarChart)',
+                },
               },
               propertyOrdering: ['title', 'text', 'icon'],
+              required: ['title', 'text'],
             },
           },
           stat: {
@@ -63,7 +79,7 @@ const presentationResponseSchema = {
             properties: {
               value: { type: Type.STRING, description: 'Konkrétní hodnota (např. "30+ mil.", "86 %", "300 mil. $")' },
               label: { type: Type.STRING, description: 'Co přesně toto číslo představuje' },
-              detail: { type: Type.STRING, description: 'Doplňující kontext, zdroj nebo historické srovnání' },
+              detail: { type: Type.STRING, description: 'Doplňující kontext (krátká věta)' },
             },
             propertyOrdering: ['value', 'label', 'detail'],
           },
@@ -71,24 +87,38 @@ const presentationResponseSchema = {
             type: Type.OBJECT,
             description: 'Porovnání dvou konkrétních stavů či variant (pro layout comparison).',
             properties: {
-              leftTitle: { type: Type.STRING, description: 'Přesný název levé strany (např. "Původní vydání 2020", "Minulost", "Tradiční přístup")' },
-              leftItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Alespoň 3-4 detailní položky popisující levou stranu' },
-              rightTitle: { type: Type.STRING, description: 'Přesný název pravé strany (např. "Update 2.0 & Dnešek", "Budoucnost", "Inovativní přístup")' },
-              rightItems: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Alespoň 3-4 detailní položky popisující pravou stranu' },
+              leftTitle: { type: Type.STRING, description: 'Přesný název levé strany' },
+              leftItems: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '3-4 položky (v režimu ODRÁŽKY hesla o 3-6 slovech)',
+              },
+              rightTitle: { type: Type.STRING, description: 'Přesný název pravé strany' },
+              rightItems: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '3-4 položky (v režimu ODRÁŽKY hesla o 3-6 slovech)',
+              },
             },
             propertyOrdering: ['leftTitle', 'leftItems', 'rightTitle', 'rightItems'],
           },
           timeline: {
             type: Type.ARRAY,
-            description: 'Kroky procesu nebo časová osa (pro layout timeline, 3 až 4 položky).',
+            description:
+              '3 až 4 kroky (pro layout timeline). V režimu ODRÁŽKY má description POUZE 4-10 slov v heslovité formě!',
             items: {
               type: Type.OBJECT,
               properties: {
-                step: { type: Type.STRING, description: 'Letopočet, fáze nebo krok (např. "2020", "Fáze 1", "2023")' },
-                title: { type: Type.STRING, description: 'Výstižný název milníku' },
-                description: { type: Type.STRING, description: 'Podrobný popis toho, co se stalo a proč na tom záleželo' },
+                step: { type: Type.STRING, description: 'Letopočet nebo fáze (např. "2020", "2021")' },
+                title: { type: Type.STRING, description: 'Výstižný název milníku (2-4 slova)' },
+                description: {
+                  type: Type.STRING,
+                  description:
+                    'Popis milníku (V REŽIMU ODRÁŽKY/MINIMÁLNÍ POUZE 4 AŽ 10 SLOV! ŽÁDNÉ DLOUHÉ ODSTAVCE ANI SOUVĚTÍ!)',
+                },
               },
               propertyOrdering: ['step', 'title', 'description'],
+              required: ['step', 'title', 'description'],
             },
           },
           quote: {
@@ -96,17 +126,18 @@ const presentationResponseSchema = {
             description: 'Klíčový výrok nebo myšlenka (pro layout quote).',
             properties: {
               text: { type: Type.STRING, description: 'Samotný citát nebo silná myšlenka' },
-              author: { type: Type.STRING, description: 'Autor citátu nebo kontext (kdo to řekl a proč)' },
+              author: { type: Type.STRING, description: 'Autor citátu nebo kontext' },
             },
             propertyOrdering: ['text', 'author'],
           },
           imageCaption: {
             type: Type.STRING,
-            description: 'Popisek obrázku.',
+            description: 'Stručný český popisek obrázku.',
           },
           imageSearchQuery: {
             type: Type.STRING,
-            description: 'POVINNÉ pro layout split-image: 2 až 4 klíčová slova v angličtině pro vyhledání reálné fotografie na webu (např. "Nothing Ear 1", "Nothing Phone", "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Carl Pei Nothing"). VŽDY konkrétní anglické podstatné jméno/produkt, NIKDY celé české věty!',
+            description:
+              'POVINNÉ PRO KAŽDÝ SLIDE: 2 až 4 konkrétní anglická klíčová slova fyzického produktu/zařízení/osoby/místa pro vyhledání fotky na webu (např. "Nothing Phone 1 transparent", "Nothing Ear 1 earbuds", "Tesla Model S Plaid", "Carl Pei Nothing founder", "Tesla Supercharger station"). VŽDY v angličtině, NIKDY abstraktní pojmy jako Philosophy/Design ani české věty!',
           },
           speakerNotes: {
             type: Type.STRING,
@@ -114,10 +145,19 @@ const presentationResponseSchema = {
           },
         },
         propertyOrdering: ['layout', 'title'],
+        required: [
+          'layout',
+          'title',
+          'subtitle',
+          'bullets',
+          'imageSearchQuery',
+          'speakerNotes',
+        ],
       },
     },
   },
   propertyOrdering: ['title', 'slides'],
+  required: ['title', 'slides'],
 };
 
 // Seznam modelů k vyzkoušení s automatickým fallbackem
@@ -202,35 +242,71 @@ async function generateWithRetryAndFallback(
   throw new Error(`Chyba Gemini API: ${cleanMsg}`);
 }
 
-// Normalizace a záchrana dat – ZAJIŠŤUJE, ŽE ŽÁDNÝ SLIDE NENÍ NIKDY PRÁZDNÝ
-function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: any): SlideContent {
+// Pomocná funkce pro bezpečné zkrácení textu dle zvolené hustoty
+function trimForDensity(text: string | undefined, maxWords: number): string {
+  if (!text) return '';
+  const trimmed = text.trim();
+  const words = trimmed.split(/\s+/);
+  if (words.length <= maxWords) return trimmed;
+
+  // Pokud má text dřívější konec věty (tečka, vykřičník, otazník) v rozumném rozsahu, použijeme první větu
+  const sentenceMatch = trimmed.match(/^([^.!?]+[.!?])/);
+  if (sentenceMatch) {
+    const firstSentence = sentenceMatch[1].trim();
+    const sentWords = firstSentence.split(/\s+/);
+    if (sentWords.length <= maxWords + 3) {
+      return firstSentence;
+    }
+  }
+
+  return words.slice(0, maxWords).join(' ') + '...';
+}
+
+// Normalizace a záchrana dat – ZAJIŠŤUJE, ŽE ŽÁDNÝ SLIDE NENÍ PRÁZDNÝ A TEXT ODPOVÍDÁ HUSTOTĚ
+function normalizeSlide(
+  slideData: any,
+  idx: number,
+  topic: string,
+  density: TextDensity = 'concise',
+  userInput?: any
+): SlideContent {
   let layout = slideData.layout || 'cards-grid';
   const title = slideData.title || `Slide ${idx + 1}`;
-  const subtitle = slideData.subtitle || '';
+
+  // Subtitle trimming
+  const maxSubtitleWords = density === 'bullets' ? 12 : density === 'concise' ? 20 : 35;
+  const subtitle = trimForDensity(slideData.subtitle, maxSubtitleWords);
 
   // 1. Záchrana COMPARISON: nesmí mít prázdné sloupce
   let comparison = slideData.comparison;
+  const maxCompWords = density === 'bullets' ? 7 : density === 'concise' ? 14 : 28;
   if (layout === 'comparison') {
     if (!comparison || !comparison.leftItems?.length || !comparison.rightItems?.length) {
       comparison = {
-        leftTitle: comparison?.leftTitle && comparison.leftTitle !== 'Varianta A' ? comparison.leftTitle : `Minulost / Původní stav`,
+        leftTitle: comparison?.leftTitle && comparison.leftTitle !== 'Varianta A' ? comparison.leftTitle : `Původní stav`,
         leftItems: comparison?.leftItems?.length ? comparison.leftItems : [
-          `Počáteční stav a zásadní výzvy, kterým projekt čelil`,
-          `Omezení původního technického řešení a slabiny v implementaci`,
-          `Negativní reakce a nutnost zásadního přehodnocení strategie`,
+          `Počáteční stav a zásadní výzvy projektu`,
+          `Omezení původního technického řešení`,
+          `Nutnost zásadního přehodnocení přístupu`,
         ],
-        rightTitle: comparison?.rightTitle && comparison.rightTitle !== 'Varianta B' ? comparison.rightTitle : `Současnost / Nová éra`,
+        rightTitle: comparison?.rightTitle && comparison.rightTitle !== 'Varianta B' ? comparison.rightTitle : `Nová éra`,
         rightItems: comparison?.rightItems?.length ? comparison.rightItems : [
-          `Kompletní přepracování klíčových systémů a mechanik`,
-          `Výrazný nárůst spokojenosti, stability a výkonu`,
-          `Dlouhodobý úspěch a obnova důvěry u publika a kritiků`,
+          `Kompletní přepracování klíčových systémů`,
+          `Výrazný nárůst spokojenosti a výkonu`,
+          `Dlouhodobý úspěch a obnova důvěry`,
         ],
       };
     }
+    comparison = {
+      ...comparison,
+      leftItems: comparison.leftItems.map((item: string) => trimForDensity(item, maxCompWords)),
+      rightItems: comparison.rightItems.map((item: string) => trimForDensity(item, maxCompWords)),
+    };
   }
 
   // 2. Záchrana CARDS-GRID: nesmí být prázdné karty
   let cards = slideData.cards;
+  const maxCardWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   if (layout === 'cards-grid') {
     if (!cards || cards.length === 0) {
       if (slideData.bullets?.length >= 2) {
@@ -243,34 +319,43 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
         cards = [
           {
             title: 'Hlavní pilíř',
-            text: `Zásadní inovace a přístup, který definuje celé téma "${topic}".`,
+            text: `Zásadní inovace a přístup, který definuje téma "${topic}".`,
             icon: 'Target',
           },
           {
             title: 'Technické provedení',
-            text: 'Pokročilá implementace zaměřená na maximální stabilitu, kvalitu a uživatelský zážitek.',
+            text: 'Pokročilá implementace zaměřená na stabilitu a zážitek.',
             icon: 'Cpu',
           },
           {
             title: 'Dopad v praxi',
-            text: 'Reálné výsledky, které přinesly hmatatelnou změnu a uznání v oboru.',
+            text: 'Reálné výsledky přinášející hmatatelnou změnu na trhu.',
             icon: 'Rocket',
           },
         ];
       }
     }
+    cards = cards.map((c: any) => ({
+      ...c,
+      text: trimForDensity(c.text, maxCardWords),
+    }));
   }
 
   // 3. Záchrana TIMELINE
   let timeline = slideData.timeline;
+  const maxTimelineWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   if (layout === 'timeline') {
     if (!timeline || timeline.length === 0) {
       timeline = [
-        { step: 'Fáze 1', title: 'Počátek a koncept', description: 'Formování prvních myšlenek, stanovení cílů a výchozí architektura.' },
-        { step: 'Fáze 2', title: 'Kritický zlom', description: 'Překonání hlavních překážek, zásadní opravy a změna přístupu.' },
-        { step: 'Fáze 3', title: 'Triumf a expanze', description: 'Dosažení plného potenciálu a potvrzení úspěchu v měřítku celého trhu.' },
+        { step: 'Fáze 1', title: 'Počátek a koncept', description: 'Formování prvních myšlenek a cílů.' },
+        { step: 'Fáze 2', title: 'Kritický zlom', description: 'Překonání překážek a změna přístupu.' },
+        { step: 'Fáze 3', title: 'Triumf a expanze', description: 'Dosažení plného potenciálu a úspěchu.' },
       ];
     }
+    timeline = timeline.map((t: any) => ({
+      ...t,
+      description: trimForDensity(t.description, maxTimelineWords),
+    }));
   }
 
   // 4. Záchrana BIG-STAT
@@ -280,26 +365,40 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
       stat = {
         value: '95 %',
         label: 'Míra pozitivního hodnocení',
-        detail: `Dosaženo po zásadních vylepšeních v rámci projektu ${topic}.`,
+        detail: `Dosaženo v rámci projektu ${topic}.`,
       };
     }
   }
 
-  // 5. Záchrana BULLETS pro bullet-list a split-image
+  // 5. Záchrana a normalizace BULLETS pro bullet-list, split-image i conclusion
+  const maxBulletWords = density === 'bullets' ? 10 : density === 'concise' ? 20 : 35;
   let bullets = slideData.bullets;
-  if (layout === 'bullet-list' || layout === 'split-image' || layout === 'conclusion') {
-    if (!bullets || bullets.length === 0) {
+  if (!bullets || bullets.length === 0) {
+    if (cards && cards.length > 0) {
+      bullets = cards.map((c: any) => `${c.title}: ${c.text}`);
+    } else if (timeline && timeline.length > 0) {
+      bullets = timeline.map((t: any) => `${t.step} (${t.title}): ${t.description}`);
+    } else {
       bullets = [
-        subtitle ? subtitle : `Klíčový aspekt tématu "${title}" a jeho reálné dopady v praxi.`,
-        `Technické a designové provedení přinášející zásadní posun v rámci tématu "${title}".`,
-        `Strategický význam, ověřené výsledky a přínos pro celkový kontext ${topic}.`,
+        `Klíčový aspekt tématu "${title}" a jeho reálné dopady v praxi.`,
+        `Technické provedení přinášející zásadní technologický posun.`,
+        `Strategický význam a ověřené výsledky v rámci ${topic}.`,
       ];
     }
   }
+  bullets = bullets.map((b: string) => trimForDensity(b, maxBulletWords));
 
-  const imageToUse = userInput?.imageUrl || slideData.imageUrl;
+  // 6. Obrázek a layout fallback
+  let imageToUse = userInput?.imageUrl || slideData.imageUrl;
   if (imageToUse && layout !== 'split-image') {
     layout = 'split-image';
+  } else if (!imageToUse && layout === 'split-image') {
+    // Pokud pro split-image nemáme žádný obrázek, převedeme ho na čistý layout bez prázdného rámečku
+    if (cards && cards.length >= 2) {
+      layout = 'cards-grid';
+    } else {
+      layout = 'bullet-list';
+    }
   }
 
   return {
@@ -316,7 +415,7 @@ function normalizeSlide(slideData: any, idx: number, topic: string, userInput?: 
     imageUrl: imageToUse,
     imageCaption: slideData.imageCaption,
     imageSearchQuery: slideData.imageSearchQuery,
-    speakerNotes: slideData.speakerNotes || `Na tomto slidu podrobně vysvětlete kontext "${title}" a zdůrazněte klíčová fakta.`,
+    speakerNotes: slideData.speakerNotes || `Na tomto slidu vysvětlete kontext "${title}" a zdůrazněte klíčová fakta.`,
   };
 }
 
@@ -330,55 +429,68 @@ export async function generatePresentationContent(
   }
 
   const ai = new GoogleGenAI({ apiKey });
+  const density = req.textDensity || 'concise';
 
   let densityInstruction = '';
-  if (req.textDensity === 'bullets') {
+  let densitySummaryName = '';
+
+  if (density === 'bullets') {
+    densitySummaryName = 'ODRÁŽKY (BULLETS) – STRIKTNĚ MINIMÁLNÍ TEXT';
     densityInstruction = `
-- POŽADOVANÝ STYL TEXTU: ODRÁŽKY (BULLETS)
-  Všechny informace formuluj jako úderné, přehledné odrážky a stručné body s tučně zvýrazněnými klíčovými pojmy na začátku každého bodu. Žádné dlouhé bloky textu, pouze čisté, výstižné a snadno čitelné body určené pro prezentaci s živým mluveným slovem.`;
-  } else if (req.textDensity === 'detailed') {
+- POŽADOVANÝ STYL TEXTU: ODRÁŽKY (BULLETS) – STRIKTNĚ MINIMÁLNÍ TEXT:
+  Tato prezentace slouží jako vizuální tahák pro živého řečníka s mikrofonem. Divák na plátně NESMÍ číst dlouhé odstavce ani souvětí!
+  * Nadpisy: Stručné a úderné (2 až 5 slov).
+  * Podtituly: Max 1 krátká věta (do 8-10 slov).
+  * Odrážky (bullets): Každá odrážka má POUZE 4 AŽ 10 SLOV! Heslovitá forma začínající tučně klíčovým faktem (např. "**7 mil. $:** Počáteční investice od tvůrce iPodu."). ŽÁDNÁ složitá souvětí!
+  * Karty (cards): Text karty má POUZE 5 AŽ 10 SLOV! (např. "**Výkon:** Zrychlení z 0 na 100 za 2,1 s.").
+  * Časová osa (timeline): Popis milníku (description) má POUZE 4 AŽ 10 SLOV! (např. "**Start:** Založení v Londýně a investice 7 mil. $."). NIKDY nepiš dlouhý odstavec!
+  * Porovnání (comparison): Každá položka má POUZE 2 AŽ 6 SLOV!
+  * Podrobný výklad a vysvětlení uveď VÝHRADNĚ do pole "speakerNotes"!`;
+  } else if (density === 'detailed') {
+    densitySummaryName = 'DETAILNÍ (DETAILED) – HLOUBKOVÁ ANALÝZA';
     densityInstruction = `
-- POŽADOVANÝ STYL TEXTU: DETAILNÍ (DETAILED)
-  Hluboký, analytický a informačně bohatý rozbor. Doplň maximální množství konkrétních faktů, reálných čísel, technických specifikací, souvislostí a letopočtů. Každý bod, karta či srovnání musí jít do hloubky a přinést ucelený, lidský a expertní vhled, žádné povrchní fráze ani obecnosti.`;
+- POŽADOVANÝ STYL TEXTU: DETAILNÍ (DETAILED) – HLOUBKOVÁ ANALÝZA:
+  Hluboký, analytický a informačně bohatý rozbor pro samostudium. Doplň maximální množství konkrétních faktů, reálných čísel, technických specifikací, souvislostí a letopočtů. Každý bod, karta či srovnání musí obsahovat 2 až 3 bohaté věty (25-40 slov).`;
   } else {
-    // 'concise' default
+    densitySummaryName = 'STRUČNĚ (CONCISE) – VYVÁŽENÝ STYL';
     densityInstruction = `
-- POŽADOVANÝ STYL TEXTU: STRUČNĚ (CONCISE)
-  Vyvážený, minimalistický a vycizelovaný obsah. Každá karta, bod nebo odstavec obsahuje 1 až 2 precizní a elegantní věty bez zbytečných slov. Přímé, srozumitelné a k věci.`;
+- POŽADOVANÝ STYL TEXTU: STRUČNĚ (CONCISE) – VYVÁŽENÝ STYL:
+  Vyvážený, minimalistický a vycizelovaný obsah. Každá karta, bod nebo milník obsahuje 1 až 2 precizní a elegantní věty (10-18 slov) bez zbytečné vaty. Přímé, srozumitelné a k věci.`;
   }
 
   const systemPrompt = `Jsi elitní tvůrce profesionálních prezentací s hlubokými znalostmi historie, technologií, vědy, popkultury a byznysu.
 Tvým úkolem je vytvořit prezentaci pro aplikaci FckPowerPoint, která překonává běžné nudné prezentace a PowerPoint stereotypy.
 
-KLÍČOVÁ PRAVIDLA PRO OBSAH (DŮLEŽITÉ):
-1. PREZENTACE MUSÍ BÝT LIDSKÁ, INFORMAČNĚ BOHATÁ A FAKTICKÁ:
-   - ZÁKAZ GENERICKÉHO BALASTU: Žádné prázdné věty typu "je to důležitý milník", "má to mnoho výhod" nebo "otevírá nové možnosti".
-   - Piš reálná fakta, konkrétní jména, názvy modelů, verzí, technologií a přesná čísla (např. u Tesly: gigafactory v Texasu a Berlíně, 4680 bateriové články, Cybertruck, Plaid trojmotorový pohon, 250 kW V3 Superchargery, Dojo superpočítač, HW4; u Cyberpunku: REDengine, patch 2.0, Phantom Liberty, Keanu Reeves, 30+ mil. prodaných kopií, anime Edgerunners na Netflixu).
-   - ZÁKAZ OPAKUJÍCÍCH SE NÁZVŮ: Každý slide i karta MUSÍ mít unikátní a originální název! NIKDY nepoužívej vágní generické nadpisy jako "Klíčové faktory", "Hlavní pilíře", "Výzvy a příležitosti", "Technologické inovace" či "Přehled".
+KLÍČOVÁ PRAVIDLA PRO OBSAH:
+1. AUTENTICKÁ FAKTA, ČÍSLA A SPECIFIKACE:
+   - ZÁKAZ PRÁZDNÉHO BALASTU: Žádné klišé typu "otevírá nové možnosti", "je to důležitý milník" nebo "má mnoho výhod".
+   - Piš reálná fakta, konkrétní jména, názvy modelů, verzí, technologií a přesná čísla (např. u Tesly: gigafactory Berlín/Texas, 4680 články, Plaid 1020 hp, 250 kW V3 Superchargery, HW4; u Cyberpunku: REDengine, patch 2.0, Phantom Liberty, Keanu Reeves, 30+ mil. kopií; u Nothing: Carl Pei, Teenage Engineering, Glyph LED diody, transparentní plast).
+   - ZÁKAZ OPAKUJÍCÍCH SE NÁZVŮ: Každý slide i karta MUSÍ mít unikátní název! NIKDY nepoužívej generické nadpisy jako "Klíčové faktory", "Hlavní pilíře", "Výzvy a příležitosti" či "Přehled".
 
-2. PESTRÝ NARATIVNÍ OBLOUK (ZVLÁŠTĚ U 6 AŽ 12 SLIDŮ):
-   - Uveď publikum do děje, ukaž dramatický vývoj (např. Počátky a radikální vize -> Technické překážky -> Zlomový moment -> Tržní dominance a čísla -> Odvrácená strana / Kontroverze -> Budoucí horizont).
-   - RŮZNORODÉ ROZVRŽENÍ: Pravidelně střídej layouty (hero, split-image, cards-grid, big-stat, comparison, timeline, quote, bullet-list, conclusion). U prezentace s 6+ slidy zařaď alespoň 2 až 3 slidy typu "split-image"!
-   - U každého slidu typu "split-image" (a u dalších vizuálních témat) VŽDY uveď "imageSearchQuery" v angličtině (např. "Tesla Model S Plaid interior", "Tesla Supercharger station", "Cyberpunk 2077 Night City skyline", "Quantum computer processor").
+2. PESTRÝ NARATIVNÍ OBLOUK A RŮZNORODÉ ROZVRŽENÍ:
+   - Pravidelně střídej layouty (hero, split-image, cards-grid, big-stat, comparison, timeline, quote, bullet-list, conclusion).
+   - U prezentace s 6+ slidy zařaď 2 až 3 slidy typu "split-image".
 
-3. KAŽDÝ SLIDE MUSÍ BÝT PLNĚ A KVALITNĚ VYPLNĚN:
-   - Pokud je layout "split-image", MUSÍŠ VŽDY:
-     a) Vyplnit pole "imageSearchQuery" s 2 až 4 konkrétními anglickými klíčovými slovy (např. "Nothing Ear 1", "Nothing Phone", "Tesla Model S Plaid", "Tesla Supercharger stall", "Cyberpunk 2077 Night City", "Carl Pei Nothing"). NIKDY nezadávej dlouhé české věty do hledání obrázků!
-     b) Vyplnit pole "bullets" se 3 až 4 konkrétními odrážkami nabitými reálnými fakty (každá odrážka má 1-2 věty). NIKDY nenechávej odrážky prázdné!
-     c) Vyplnit pole "imageCaption" se stručným českým popiskem obrázku.
-   - Pokud je layout "comparison", MUSÍŠ VŽDY detailně vyplnit obě strany ("leftTitle", "leftItems" se 3-4 konkrétními body a "rightTitle", "rightItems" se 3-4 konkrétními body). NIKDY nenechávej prázdné sloupce ani generické názvy "Varianta A"!
-   - Pokud je layout "cards-grid", vytvoř 3 nebo 4 karty, kde každá karta má silný název a podrobný text.
-   - Pokud je layout "timeline", uveď 3 až 4 konkrétní milníky (např. reálné letopočty či fáze).
-   - Pokud je layout "big-stat", uveď reálné ohromující číslo a přesně popiš jeho kontext.
-   - Pokud je layout "bullet-list", vytvoř 3-4 silné informačně bohaté odrážky.
+3. HLEDÁNÍ FOTOGRAFIÍ NA WEBU ("imageSearchQuery"):
+   - POVINNÉ PRO KAŽDÝ SLIDE!
+   - Uveď 2 až 4 konkrétní ANGLICKÁ klíčová slova fyzického produktu, zařízení, osobnosti nebo místa (např. "Nothing Phone 1 transparent", "Nothing Ear 1 earbuds", "Tesla Model S Plaid", "Carl Pei founder", "Tesla Supercharger station").
+   - ZÁKAZ českých slov a zákaz abstraktních pojmů jako "Philosophy", "Design" či "History"!
+
+4. POVINNÉ VYPLNĚNÍ PRVKŮ DLE LAYOUTU:
+   - Pokud je layout "split-image": VŽDY vyplň "imageSearchQuery", 3-4 odrážky v "bullets" a "imageCaption".
+   - Pokud je layout "comparison": detailně vyplň obě strany ("leftTitle", "leftItems" 3-4 body a "rightTitle", "rightItems" 3-4 body).
+   - Pokud je layout "cards-grid": vytvoř 3 nebo 4 karty s ikonami.
+   - Pokud je layout "timeline": vytvoř 3 až 4 konkrétní milníky (letopočet / fáze).
+   - Pokud je layout "big-stat": uveď silné konkrétní číslo s popiskem.
+   - Pokud je layout "bullet-list": vytvoř 3-4 silné odrážky.
 
 ${densityInstruction}
 
-4. STRUKTURA A JAZYK:
-   - Slide 1: MUSÍ být "hero" (úderný název a 2 věty silného podtitulu).
-   - Poslední slide: MUSÍ být "conclusion" (3 klíčové myšlenky a shrnutí).
+5. STRUKTURA A JAZYK:
+   - Slide 1: MUSÍ být "hero".
+   - Poslední slide: MUSÍ být "conclusion".
    - Jazyk obsahu prezentace: ČEŠTINA (kromě "imageSearchQuery", které je v angličtině).
-   - Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" (přesný, přirozený a lidský projev pro řečníka).
+   - Pro KAŽDÝ slide vytvoř užitečné "speakerNotes" (přirozený, detailní a lidský projev pro řečníka).
 `;
 
   let userPrompt = '';
@@ -387,9 +499,14 @@ ${densityInstruction}
     userPrompt = `REŽIM FSD (Full Self-Driving):
 Téma: "${req.topic}"
 Požadovaný počet slidů: přesně ${req.slideCount}
-${req.context ? `Doplňující kontext a požadavky od uživatele: "${req.context}"` : ''}
+${req.context ? `Doplňující kontext od uživatele: "${req.context}"` : ''}
 
-Vytvoř ucelenou, fascinující, lidskou a informačně nabitou prezentaci o přesně ${req.slideCount} slidech. Dbej na to, aby měl každý slide unikátní originální název, byl plný reálných faktů a měl kompletně vyplněné všechny prvky daného layoutu.`;
+Vytvoř ucelenou a fascinující prezentaci o přesně ${req.slideCount} slidech.
+
+KRITICKY DŮLEŽITÉ PRAVIDLO PRO TUTO GENERACI:
+Uživatel zvolil hustotu textu: "${densitySummaryName}".
+${density === 'bullets' ? 'POZOR: Každá odrážka, karta i časová osa MUSÍ být v heslovité formě o POUZE 4-10 slovech! ŽÁDNÉ dlouhé odstavce ani souvětí na slidech!' : ''}
+Každý slide musí mít unikátní název a povinné anglické "imageSearchQuery" pro reálný produkt/objekt.`;
   } else {
     // Autopilot mode
     const slidesDetails = req.slidesInput
@@ -406,10 +523,13 @@ ${s.imageUrl ? `- Uživatel nahrál obrázek (preferuj layout split-image)` : ''
 Téma prezentace: "${req.topic}"
 Celkový počet slidů: ${req.slideCount}
 
-Uživatel si pro jednotlivé slidy připravil následující podklady a poznámky:
+Podklady uživatele:
 ${slidesDetails}
 
-Tvým úkolem je rozvinout tyto body do hloubky, doplnit reálná fakta, souvislosti a vytvořit špičkově strukturovanou prezentaci. Přesně respektuj zadané téma a poznámky uživatele pro každý slide! Pokud je u slidu nahrán obrázek, nastav layout na "split-image".`;
+KRITICKY DŮLEŽITÉ PRAVIDLO PRO TUTO GENERACI:
+Uživatel zvolil hustotu textu: "${densitySummaryName}".
+${density === 'bullets' ? 'POZOR: Každá odrážka, karta i časová osa MUSÍ být v heslovité formě o POUZE 4-10 slovech! ŽÁDNÉ dlouhé odstavce ani souvětí na slidech!' : ''}
+Respektuj poznámky uživatele pro každý slide. Každý slide musí mít unikátní název a povinné anglické "imageSearchQuery" pro reálný produkt/objekt.`;
   }
 
   const generatedJsonText = await generateWithRetryAndFallback(
@@ -441,7 +561,13 @@ Tvým úkolem je rozvinout tyto body do hloubky, doplnit reálná fakta, souvisl
         }
       }
 
-      return normalizeSlide({ ...slideData, imageUrl }, idx, req.topic, userInput);
+      return normalizeSlide(
+        { ...slideData, imageUrl },
+        idx,
+        req.topic,
+        density,
+        userInput
+      );
     })
   );
 
