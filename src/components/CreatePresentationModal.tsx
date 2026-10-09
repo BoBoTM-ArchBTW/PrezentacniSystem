@@ -316,28 +316,77 @@ export default function CreatePresentationModal({
 
             {/* Slide Count & Theme Selection */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-zinc-950/40 p-4 rounded-2xl border border-white/5">
-              {/* Slide Count Slider */}
-              <div className="space-y-2">
+              {/* Slide Count Control */}
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5" /> Počet slidů
+                    <Layers className="w-3.5 h-3.5 text-violet-400" /> Počet slidů
                   </label>
-                  <span className="text-sm font-black text-violet-400 px-2 py-0.5 rounded bg-violet-500/10">
-                    {slideCount} slidů
+                  <span className="text-xs font-black px-3 py-1 rounded-full bg-gradient-to-r from-violet-500/20 to-rose-500/20 border border-violet-500/30 text-violet-300 shadow-sm flex items-center gap-1.5">
+                    {slideCount === 3 && '⚡ 3 slidy (Blesková)'}
+                    {slideCount > 3 && slideCount < 6 && `⏱️ ${slideCount} slidů (Stručná)`}
+                    {slideCount === 6 && '⭐ 6 slidů (Doporučeno)'}
+                    {slideCount > 6 && slideCount < 10 && `📊 ${slideCount} slidů (Detailní)`}
+                    {slideCount >= 10 && `📚 ${slideCount} slidů (Komplexní)`}
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min={3}
-                  max={12}
-                  value={slideCount}
-                  onChange={(e) => handleSlideCountChange(Number(e.target.value))}
-                  className="w-full accent-violet-500 cursor-pointer"
-                />
-                <div className="flex justify-between text-[10px] text-zinc-500">
-                  <span>3 slidy (Bleskovka)</span>
-                  <span>6 slidů (Optimální)</span>
-                  <span>12 slidů (Detailní)</span>
+
+                {/* Stepper + Slider Track */}
+                <div className="flex items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleSlideCountChange(Math.max(3, slideCount - 1))}
+                    disabled={slideCount <= 3}
+                    className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 border border-white/10 flex items-center justify-center text-sm font-bold text-white transition-all active:scale-95"
+                    title="Méně slidů"
+                  >
+                    -
+                  </button>
+
+                  <div className="relative flex-1 flex items-center">
+                    <input
+                      type="range"
+                      min={3}
+                      max={12}
+                      value={slideCount}
+                      onChange={(e) => handleSlideCountChange(Number(e.target.value))}
+                      className="custom-slider"
+                      style={{
+                        background: `linear-gradient(to right, #9333ea 0%, #ec4899 ${((slideCount - 3) / 9) * 100}%, rgba(255,255,255,0.1) ${((slideCount - 3) / 9) * 100}%, rgba(255,255,255,0.1) 100%)`,
+                      }}
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSlideCountChange(Math.min(12, slideCount + 1))}
+                    disabled={slideCount >= 12}
+                    className="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 disabled:opacity-30 border border-white/10 flex items-center justify-center text-sm font-bold text-white transition-all active:scale-95"
+                    title="Více slidů"
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* Quick Selection Pills */}
+                <div className="grid grid-cols-6 gap-1.5 pt-1">
+                  {[3, 5, 6, 8, 10, 12].map((num) => {
+                    const isSelected = slideCount === num;
+                    return (
+                      <button
+                        key={num}
+                        type="button"
+                        onClick={() => handleSlideCountChange(num)}
+                        className={`py-1.5 px-1 rounded-xl text-xs font-bold transition-all text-center border ${
+                          isSelected
+                            ? 'bg-violet-600 text-white border-violet-400 shadow-md shadow-violet-600/40 scale-105'
+                            : 'bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white border-white/5'
+                        }`}
+                      >
+                        {num === 6 ? '6 ⭐' : num}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

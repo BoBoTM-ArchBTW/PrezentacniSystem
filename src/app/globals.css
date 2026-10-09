@@ -6,15 +6,56 @@
   }
 }
 
-/* PowerPoint Morph Animations & Transitions */
+/* ============================================================
+   POWERPOINT MORPH & DRAMATIC SLIDE TRANSITIONS
+   ============================================================ */
+
+@keyframes slideTransitionIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.91) translateY(40px);
+    filter: blur(18px);
+  }
+  40% {
+    filter: blur(6px);
+  }
+  80% {
+    transform: scale(1.01) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes boldMorphPop {
+  0% {
+    opacity: 0;
+    transform: translateY(50px) scale(0.88);
+    filter: blur(12px);
+  }
+  65% {
+    opacity: 0.95;
+    transform: translateY(-6px) scale(1.03);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
 @keyframes morphSlideIn {
   0% {
     opacity: 0;
-    transform: scale(0.95) translateY(18px);
-    filter: blur(8px);
+    transform: scale(0.92) translateY(28px);
+    filter: blur(12px);
   }
-  60% {
-    opacity: 0.9;
+  65% {
+    opacity: 0.95;
+    transform: scale(1.01) translateY(-2px);
     filter: blur(1px);
   }
   100% {
@@ -27,67 +68,172 @@
 @keyframes morphFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(32px);
+    filter: blur(8px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
-@keyframes morphCardPop {
+/* ============================================================
+   ULTRA-DYNAMIC LIVING BACKGROUND ANIMATIONS
+   ============================================================ */
+
+@keyframes auroraOrb1 {
   0% {
-    opacity: 0;
-    transform: translateY(30px) scale(0.96);
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+    opacity: 0.18;
   }
-  70% {
-    transform: translateY(-2px) scale(1.01);
+  33% {
+    transform: translate(80px, -60px) scale(1.35) rotate(120deg);
+    opacity: 0.32;
+  }
+  66% {
+    transform: translate(-50px, 70px) scale(0.85) rotate(240deg);
+    opacity: 0.22;
   }
   100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate(0px, 0px) scale(1) rotate(360deg);
+    opacity: 0.18;
   }
 }
 
-@keyframes ambientPulse {
+@keyframes auroraOrb2 {
+  0% {
+    transform: translate(0px, 0px) scale(1.2) rotate(360deg);
+    opacity: 0.22;
+  }
+  33% {
+    transform: translate(-90px, 70px) scale(0.85) rotate(240deg);
+    opacity: 0.15;
+  }
+  66% {
+    transform: translate(60px, -80px) scale(1.4) rotate(120deg);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1.2) rotate(0deg);
+    opacity: 0.22;
+  }
+}
+
+@keyframes auroraOrb3 {
   0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-    opacity: 0.05;
+    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.12;
   }
   50% {
-    transform: translate(30px, -20px) scale(1.15);
-    opacity: 0.09;
+    transform: translate(-50%, -50%) scale(1.5);
+    opacity: 0.28;
   }
+}
+
+@keyframes gridFloat {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 60px 60px;
+  }
+}
+
+.animate-slideTransition {
+  animation: slideTransitionIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-boldMorphPop {
+  animation: boldMorphPop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-morphSlide {
-  animation: morphSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: morphSlideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-morphFadeUp {
   animation: morphFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-morphCard {
-  animation: morphCardPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+.animate-aurora-1 {
+  animation: auroraOrb1 18s ease-in-out infinite;
 }
 
-.animate-ambient-1 {
-  animation: ambientPulse 12s ease-in-out infinite;
+.animate-aurora-2 {
+  animation: auroraOrb2 22s ease-in-out infinite;
 }
 
-.animate-ambient-2 {
-  animation: ambientPulse 16s ease-in-out infinite reverse;
+.animate-aurora-3 {
+  animation: auroraOrb3 12s ease-in-out infinite;
+}
+
+.bg-cyber-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+  animation: gridFloat 40s linear infinite;
 }
 
 /* Stagger Animation Delays */
+.delay-75 { animation-delay: 75ms; }
 .delay-100 { animation-delay: 100ms; }
 .delay-150 { animation-delay: 150ms; }
 .delay-200 { animation-delay: 200ms; }
 .delay-250 { animation-delay: 250ms; }
 .delay-300 { animation-delay: 300ms; }
+.delay-350 { animation-delay: 350ms; }
 .delay-400 { animation-delay: 400ms; }
 .delay-500 { animation-delay: 500ms; }
+
+/* Custom Range Slider */
+input[type="range"].custom-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input[type="range"].custom-slider:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+input[type="range"].custom-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #a855f7;
+  cursor: pointer;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.8), 0 2px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+  background: #c084fc;
+  box-shadow: 0 0 24px rgba(192, 132, 252, 1), 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+input[type="range"].custom-slider::-webkit-slider-thumb:active {
+  transform: scale(1.1);
+}
+
+input[type="range"].custom-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #a855f7;
+  cursor: pointer;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.8);
+  transition: transform 0.15s ease;
+}
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {

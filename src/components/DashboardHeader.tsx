@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Flame,
   Plus,
@@ -23,9 +23,14 @@ export default function DashboardHeader({
   onOpenSettings,
   onImportJson,
 }: DashboardHeaderProps) {
-  const supabaseCreds = getSupabaseCredentials();
-  const hasCloud = !!supabaseCreds.url;
-  const hasClientKey = !!getClientApiKey();
+  const [hasCloud, setHasCloud] = useState(false);
+  const [hasClientKey, setHasClientKey] = useState(false);
+
+  useEffect(() => {
+    const supabaseCreds = getSupabaseCredentials();
+    setHasCloud(!!supabaseCreds.url);
+    setHasClientKey(!!getClientApiKey());
+  }, []);
 
   return (
     <header className="border-b border-white/10 bg-zinc-950/70 backdrop-blur-xl sticky top-0 z-30">

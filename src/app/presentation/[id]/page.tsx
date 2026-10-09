@@ -182,10 +182,12 @@ function PresentationContent() {
         />
       </div>
 
-      {/* Slide Container */}
-      <div className="w-full h-full flex items-center justify-center">
+      {/* Slide Container with Dramatic Morph Transition */}
+      <div
+        key={`${currentSlide.id}-${currentSlideIndex}`}
+        className="w-full h-full flex items-center justify-center animate-slideTransition"
+      >
         <SlideRenderer
-          key={currentSlide.id}
           slide={currentSlide}
           theme={presentation.theme}
           index={currentSlideIndex}
