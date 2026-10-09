@@ -115,13 +115,99 @@ const presentationResponseSchema = {
   propertyOrdering: ['title', 'slides'],
 };
 
+// Seznam modelů k vyzkoušení s automatickým fallbackem
+const CANDIDATE_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+  'gemini-3.8-flash',
+  'gemini-1.5-flash',
+];
+
+async function generateWithRetryAndFallback(
+  ai: GoogleGenAI,
+  prompt: string
+): Promise<string> {
+  let lastError: any = null;
+
+  for (const model of CANDIDATE_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        console.log(`[SlideCraft] Generuji prezentaci s modelem: ${model} (pokus ${attempt})...`);
+        const response = await ai.models.generateContent({
+          model,
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: presentationResponseSchema,
+            temperature: 0.7,
+          },
+        });
+
+        if (response.text) {
+          console.log(`[SlideCraft] Model ${model} úspěšně vygeneroval prezentaci.`);
+          return response.text;
+        }
+      } catch (err: any) {
+        lastError = err;
+        const rawMsg = err?.message || String(err);
+        const isUnavailable =
+          rawMsg.includes('503') ||
+          rawMsg.includes('high demand') ||
+          rawMsg.includes('UNAVAILABLE') ||
+          rawMsg.includes('RESOURCE_EXHAUSTED') ||
+          rawMsg.includes('429');
+
+        console.warn(`[SlideCraft] Model ${model} (pokus ${attempt}) selhal:`, rawMsg);
+
+        if (isUnavailable && attempt < 2) {
+          // Krátká pauza před dalším pokusem
+          await new Promise((r) => setTimeout(r, 1200));
+          continue;
+        }
+
+        // Přejít na další model v seznamu
+        break;
+      }
+    }
+  }
+
+  // Pokud selhaly všechny modely, zformátovat srozumitelnou chybu
+  let cleanMsg = lastError?.message || 'Gemini API je dočasně nedostupné.';
+  try {
+    const parsedErr = JSON.parse(cleanMsg);
+    if (parsedErr?.error?.message) {
+      cleanMsg = parsedErr.error.message;
+    }
+  } catch {
+    // Není JSON, ponechat string
+  }
+
+  if (
+    cleanMsg.includes('503') ||
+    cleanMsg.includes('high demand') ||
+    cleanMsg.includes('UNAVAILABLE')
+  ) {
+    throw new Error(
+      'Servery Google Gemini jsou momentálně přetíženy vysokou poptávkou (Chyba 503). Chvilku počkejte a zkuste to znovu – obvykle to odezní během několika sekund.'
+    );
+  }
+
+  if (cleanMsg.includes('API_KEY_INVALID') || cleanMsg.includes('403')) {
+    throw new Error(
+      'Zadaný Gemini API klíč je neplatný. Zkontrolujte prosím svůj klíč v Nastavení (ikona ozubeného kola).'
+    );
+  }
+
+  throw new Error(`Chyba Gemini API: ${cleanMsg}`);
+}
+
 export async function generatePresentationContent(
   req: GeneratePresentationRequest,
   apiKeyOverride?: string
 ): Promise<Presentation> {
   const apiKey = apiKeyOverride || process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error('Chybí Gemini API klíč. Zadejte ho v nastavení aplikace nebo do proměnné GEMINI_API_KEY.');
+    throw new Error('Chybí Gemini API klíč. Zadejte ho v nastavení aplikace (ikona ozubeného kola vpravo nahoře) nebo do proměnné GEMINI_API_KEY.');
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -175,21 +261,12 @@ ${slidesDetails}
 Tvým úkolem je vzít tyto uživatelské body a přeformulovat je do profesionálních, úderných textů, karet, odrážek a řečnických poznámek. Přesně respektuj zadané téma a poznámky uživatele pro každý slide! Pokud je u slidu nahrán obrázek, nastav layout na "split-image".`;
   }
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-3.8-flash',
-    contents: `${systemPrompt}\n\n${userPrompt}`,
-    config: {
-      responseMimeType: 'application/json',
-      responseJsonSchema: presentationResponseSchema,
-      temperature: 0.7,
-    },
-  });
+  const generatedJsonText = await generateWithRetryAndFallback(
+    ai,
+    `${systemPrompt}\n\n${userPrompt}`
+  );
 
-  if (!response.text) {
-    throw new Error('Gemini API nevrátilo žádný textový výstup.');
-  }
-
-  const parsed = JSON.parse(response.text);
+  const parsed = JSON.parse(generatedJsonText);
 
   // Namapovat na formát Presentation a přiřadit nahrané obrázky v Autopilot režimu
   const slides: SlideContent[] = (parsed.slides || []).map((slideData: any, idx: number) => {

@@ -17,8 +17,28 @@ export async function POST(req: NextRequest) {
     const presentation = await generatePresentationContent(body, body.apiKey);
     return NextResponse.json(presentation);
   } catch (error: any) {
-    console.error('Chyba při generování prezentace:', error);
-    const message = error?.message || 'Nastala neočekávaná chyba při komunikaci s Gemini API.';
+    console.error('[API /api/generate Error]:', error?.message || error);
+    let message = error?.message || 'Nastala neočekávaná chyba při komunikaci s Gemini API.';
+
+    // Pokud je message serializovaný JSON z Google API
+    try {
+      const parsed = JSON.parse(message);
+      if (parsed?.error?.message) {
+        message = parsed.error.message;
+      }
+    } catch {
+      // Není JSON
+    }
+
+    if (
+      message.includes('503') ||
+      message.includes('high demand') ||
+      message.includes('UNAVAILABLE')
+    ) {
+      message =
+        'Servery Google Gemini jsou momentálně přetíženy vysokou poptávkou (Chyba 503). Chvilku počkejte a zkuste to znovu.';
+    }
+
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

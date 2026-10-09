@@ -187,7 +187,9 @@ export default function CreatePresentationModal({
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || 'Generování prezentace selhalo.');
+        setErrorMsg(data.error || 'Generování prezentace selhalo.');
+        setIsGenerating(false);
+        return;
       }
 
       setLoadingStep('Ukládám prezentaci...');
@@ -197,8 +199,8 @@ export default function CreatePresentationModal({
       onClose();
       router.push(`/presentation/${data.id}`);
     } catch (err: any) {
-      console.error(err);
-      setErrorMsg(err.message || 'Nastala neočekávaná chyba.');
+      console.warn('Chyba při volání API:', err);
+      setErrorMsg(err.message || 'Nastala neočekávaná chyba při komunikaci.');
     } finally {
       setIsGenerating(false);
     }
