@@ -12,7 +12,6 @@ import {
 import DashboardHeader from '@/components/DashboardHeader';
 import PresentationCard from '@/components/PresentationCard';
 import CreatePresentationModal from '@/components/CreatePresentationModal';
-import SettingsModal from '@/components/SettingsModal';
 import {
   Flame,
   Plus,
@@ -27,7 +26,6 @@ export default function DashboardPage() {
   const [presentations, setPresentations] = useState<Presentation[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
 
   const loadData = async () => {
     try {
@@ -189,7 +187,6 @@ export default function DashboardPage() {
       {/* Top Header */}
       <DashboardHeader
         onOpenNewModal={() => setIsCreateModalOpen(true)}
-        onOpenSettings={() => setIsSettingsModalOpen(true)}
         onImportJson={handleImportJson}
       />
 
@@ -328,12 +325,6 @@ export default function DashboardPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onPresentationCreated={() => loadData()}
-      />
-
-      <SettingsModal
-        isOpen={isSettingsModalOpen}
-        onClose={() => setIsSettingsModalOpen(false)}
-        onSettingsSaved={() => loadData()}
       />
     </div>
   );
