@@ -80,7 +80,10 @@ export default function PresentationCard({
         </div>
 
         {/* Title & Preview */}
-        <Link href={`/presentation/${presentation.id}`} className="block mb-2 group-hover:text-violet-300 transition-colors">
+        <Link
+          href={`/presentation/${presentation.id}`}
+          className="hidden md:block mb-2 group-hover:text-violet-300 transition-colors"
+        >
           <h2 className="text-xl font-bold text-white tracking-tight line-clamp-1 mb-1">
             {presentation.title}
           </h2>
@@ -88,6 +91,19 @@ export default function PresentationCard({
             Téma: {presentation.topic}
           </p>
         </Link>
+
+        <button
+          type="button"
+          onClick={() => onEdit(presentation)}
+          className="md:hidden text-left w-full mb-2 group-hover:text-violet-300 transition-colors"
+        >
+          <h2 className="text-xl font-bold text-white tracking-tight line-clamp-1 mb-1">
+            {presentation.title}
+          </h2>
+          <p className="text-xs text-zinc-400 line-clamp-2">
+            Téma: {presentation.topic}
+          </p>
+        </button>
 
         {firstSlide?.subtitle && (
           <p className="text-xs text-zinc-500 italic line-clamp-1 mt-2">
@@ -104,14 +120,27 @@ export default function PresentationCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Edit button */}
+          {/* Mobile Edit Button */}
           <button
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               onEdit(presentation);
             }}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-violet-300 hover:text-white transition-colors"
+            className="md:hidden px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/30 transition-all flex items-center gap-1.5 text-xs font-bold"
+          >
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>Upravit</span>
+          </button>
+
+          {/* Desktop Edit Button */}
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onEdit(presentation);
+            }}
+            className="hidden md:flex p-2 rounded-xl bg-white/5 hover:bg-white/15 text-violet-300 hover:text-white transition-colors"
             title="Upravit prezentaci"
           >
             <Edit3 className="w-4 h-4" />
@@ -145,13 +174,14 @@ export default function PresentationCard({
             <Trash2 className="w-4 h-4" />
           </button>
 
+          {/* Desktop Play button */}
           <Link
             href={`/presentation/${presentation.id}`}
-            className="p-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/30 transition-all flex items-center gap-1 text-xs font-bold"
+            className="hidden md:flex p-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/30 transition-all items-center gap-1 text-xs font-bold"
             title="Spustit prezentaci"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span className="hidden sm:inline">Přehrát</span>
+            <span>Přehrát</span>
           </Link>
         </div>
       </div>

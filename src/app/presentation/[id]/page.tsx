@@ -11,7 +11,16 @@ import SlideOverviewGrid from '@/components/SlideOverviewGrid';
 import SpeakerNotesDrawer from '@/components/SpeakerNotesDrawer';
 import EditPresentationModal from '@/components/EditPresentationModal';
 import confetti from 'canvas-confetti';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import {
+  Loader2,
+  ArrowLeft,
+  Monitor,
+  Edit3,
+  Layers,
+  Download,
+  Sparkles,
+  Palette,
+} from 'lucide-react';
 import Link from 'next/link';
 
 function PresentationContent() {
@@ -227,67 +236,220 @@ function PresentationContent() {
   const progressPercent = totalSlides > 1 ? (currentSlideIndex / (totalSlides - 1)) * 100 : 100;
 
   return (
-    <main
-      className={`relative w-screen h-screen overflow-hidden ${themeClasses.bg} ${
-        !isUiVisible ? 'cursor-none' : 'cursor-default'
-      }`}
-    >
-      {/* Top Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 h-1 z-40 bg-white/5">
-        <div
-          className={`h-full transition-all duration-300 ease-out ${themeClasses.accentBg}`}
-          style={{ width: `${progressPercent}%` }}
-        />
+    <>
+      {/* ============================================================
+          MOBILE VIEW (md:hidden): Presentation is disabled on phone.
+          Comfortable mobile slide editor & management hub.
+          ============================================================ */}
+      <div className="md:hidden min-h-screen bg-zinc-950 text-white flex flex-col justify-between">
+        {/* Mobile Top App Bar */}
+        <header className="sticky top-0 z-30 bg-zinc-950/80 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Nástěnka</span>
+          </Link>
+
+          <span className="text-[11px] font-bold text-violet-400 bg-violet-500/10 border border-violet-500/20 px-2.5 py-1 rounded-full flex items-center gap-1">
+            <Sparkles className="w-3 h-3" />
+            <span>Mobilní Editor</span>
+          </span>
+        </header>
+
+        {/* Mobile Scrollable Main Content */}
+        <main className="flex-1 p-4 pb-28 space-y-5">
+          {/* Notice Card: Explains presentation is for PC, but phone is for editing */}
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-violet-950/40 via-purple-900/20 to-zinc-900 border border-violet-500/30 shadow-xl space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center text-violet-400">
+              <Monitor className="w-6 h-6" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black text-white tracking-tight">
+                Prezentování patří na PC & projektor
+              </h2>
+              <p className="text-xs text-zinc-400 leading-relaxed mt-1">
+                Na telefonu nemá promítání smysl (slidy vyžadují širokoúhlý monitor). Zde na mobilu ale můžete prezentaci plně upravovat a připravit pro přednášku!
+              </p>
+            </div>
+
+            <button
+              onClick={() => setIsEditOpen(true)}
+              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-violet-600/30 flex items-center justify-center gap-2 transition-all active:scale-98"
+            >
+              <Edit3 className="w-4 h-4" />
+              <span>Otevřít editor prezentace</span>
+            </button>
+          </div>
+
+          {/* Presentation Info Banner */}
+          <div className="p-4 rounded-2xl bg-zinc-900/60 border border-white/10 space-y-2">
+            <span className="text-[10px] font-black uppercase tracking-widest text-zinc-500 block">
+              Téma & Název prezentace
+            </span>
+            <h1 className="text-base font-bold text-white leading-snug">
+              {presentation.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-400">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10">
+                <Layers className="w-3 h-3 text-violet-400" />
+                <span>{totalSlides} slidů</span>
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 capitalize">
+                <Palette className="w-3 h-3 text-rose-400" />
+                <span>{presentation.theme.replace('-', ' ')}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Mobile Slides List */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Přehled a úprava slidů ({totalSlides})
+              </h3>
+              <span className="text-[11px] text-zinc-500">Klepněte pro editaci</span>
+            </div>
+
+            <div className="space-y-2.5">
+              {presentation.slides.map((slide, idx) => (
+                <div
+                  key={slide.id || idx}
+                  className="p-3.5 rounded-2xl bg-zinc-900/70 border border-white/10 space-y-2.5 hover:border-violet-500/30 transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-black px-2.5 py-0.5 rounded-md bg-white/10 text-white shrink-0">
+                      Slide {idx + 1}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-black/40 text-violet-300 border border-white/5 truncate">
+                      {slide.layout}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-bold text-white line-clamp-1">{slide.title}</h4>
+                    {slide.subtitle && (
+                      <p className="text-xs text-zinc-400 line-clamp-1 italic mt-0.5">
+                        {slide.subtitle}
+                      </p>
+                    )}
+                  </div>
+
+                  {slide.imageUrl && (
+                    <div className="flex items-center gap-2 text-xs text-emerald-400 pt-1">
+                      <img
+                        src={slide.imageUrl}
+                        alt=""
+                        className="w-8 h-6 object-cover rounded border border-white/10 bg-black/40"
+                      />
+                      <span className="text-[11px] font-medium truncate">Obrázek přiložen</span>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => {
+                      setCurrentSlideIndex(idx);
+                      setIsEditOpen(true);
+                    }}
+                    className="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-violet-300 flex items-center justify-center gap-1.5 transition-colors active:scale-98"
+                  >
+                    <Edit3 className="w-3.5 h-3.5" />
+                    <span>Upravit slide {idx + 1}</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </main>
+
+        {/* Mobile Sticky Bottom Floating Dock */}
+        <div className="fixed bottom-0 left-0 right-0 p-3 bg-zinc-950/90 backdrop-blur-xl border-t border-white/10 flex items-center gap-2 z-20">
+          <button
+            onClick={() => setIsEditOpen(true)}
+            className="flex-1 py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30 transition-all active:scale-98"
+          >
+            <Edit3 className="w-4 h-4" />
+            <span>Upravit celou prezentaci</span>
+          </button>
+
+          <button
+            onClick={handleExportHtml}
+            className="p-3 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 border border-white/10 transition-colors"
+            title="Stáhnout HTML do telefonu"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Slide Container with Dramatic Morph Transition */}
-      <div
-        key={`${currentSlide.id}-${currentSlideIndex}`}
-        className="w-full h-full flex items-center justify-center animate-slideTransition"
+      {/* ============================================================
+          DESKTOP VIEW (hidden md:block): 100% untouched for PC!
+          Includes fullscreen slide renderer, floating HUD controls,
+          keyboard navigation, and drawers.
+          ============================================================ */}
+      <main
+        className={`hidden md:block relative w-screen h-screen overflow-hidden ${themeClasses.bg} ${
+          !isUiVisible ? 'cursor-none' : 'cursor-default'
+        }`}
       >
-        <SlideRenderer
-          slide={currentSlide}
-          theme={presentation.theme}
-          index={currentSlideIndex}
-          total={totalSlides}
+        {/* Top Progress Bar */}
+        <div className="fixed top-0 left-0 right-0 h-1 z-40 bg-white/5">
+          <div
+            className={`h-full transition-all duration-300 ease-out ${themeClasses.accentBg}`}
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        {/* Slide Container with Dramatic Morph Transition */}
+        <div
+          key={`${currentSlide.id}-${currentSlideIndex}`}
+          className="w-full h-full flex items-center justify-center animate-slideTransition"
+        >
+          <SlideRenderer
+            slide={currentSlide}
+            theme={presentation.theme}
+            index={currentSlideIndex}
+            total={totalSlides}
+          />
+        </div>
+
+        {/* Floating HUD Controls */}
+        <PresentationControls
+          currentSlide={currentSlideIndex}
+          totalSlides={totalSlides}
+          onNext={handleNext}
+          onPrev={handlePrev}
+          onToggleOverview={() => setIsOverviewOpen(true)}
+          onToggleNotes={() => setIsNotesOpen((prev) => !prev)}
+          onToggleEdit={() => setIsEditOpen(true)}
+          onExit={handleExit}
+          onExportHtml={handleExportHtml}
+          isVisible={isUiVisible}
         />
-      </div>
 
-      {/* Floating HUD Controls */}
-      <PresentationControls
-        currentSlide={currentSlideIndex}
-        totalSlides={totalSlides}
-        onNext={handleNext}
-        onPrev={handlePrev}
-        onToggleOverview={() => setIsOverviewOpen(true)}
-        onToggleNotes={() => setIsNotesOpen((prev) => !prev)}
-        onToggleEdit={() => setIsEditOpen(true)}
-        onExit={handleExit}
-        onExportHtml={handleExportHtml}
-        isVisible={isUiVisible}
-      />
+        {/* Slide Overview Grid (Key O) */}
+        <SlideOverviewGrid
+          presentation={presentation}
+          currentSlide={currentSlideIndex}
+          isOpen={isOverviewOpen}
+          onSelectSlide={(idx) => {
+            setCurrentSlideIndex(idx);
+            setIsOverviewOpen(false);
+          }}
+          onClose={() => setIsOverviewOpen(false)}
+        />
 
-      {/* Slide Overview Grid (Key O) */}
-      <SlideOverviewGrid
-        presentation={presentation}
-        currentSlide={currentSlideIndex}
-        isOpen={isOverviewOpen}
-        onSelectSlide={(idx) => {
-          setCurrentSlideIndex(idx);
-          setIsOverviewOpen(false);
-        }}
-        onClose={() => setIsOverviewOpen(false)}
-      />
+        {/* Speaker Notes Drawer (Key S) */}
+        <SpeakerNotesDrawer
+          notes={currentSlide.speakerNotes}
+          isOpen={isNotesOpen}
+          slideNumber={currentSlideIndex + 1}
+          onClose={() => setIsNotesOpen(false)}
+        />
+      </main>
 
-      {/* Speaker Notes Drawer (Key S) */}
-      <SpeakerNotesDrawer
-        notes={currentSlide.speakerNotes}
-        isOpen={isNotesOpen}
-        slideNumber={currentSlideIndex + 1}
-        onClose={() => setIsNotesOpen(false)}
-      />
-
-      {/* Edit Presentation Modal (Key E) */}
+      {/* Edit Presentation Modal (shared between mobile & desktop) */}
       <EditPresentationModal
         presentation={presentation}
         isOpen={isEditOpen}
@@ -298,7 +460,7 @@ function PresentationContent() {
           await savePresentation(updated);
         }}
       />
-    </main>
+    </>
   );
 }
 

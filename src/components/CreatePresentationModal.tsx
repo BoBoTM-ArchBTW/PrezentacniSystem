@@ -8,8 +8,8 @@ import {
   Sliders,
   Layers,
   Palette,
-  Upload,
   Image as ImageIcon,
+  Link as LinkIcon,
   Loader2,
   Trash2,
   Plus,
@@ -138,17 +138,12 @@ export default function CreatePresentationModal({
     setAutopilotSlides(updated);
   };
 
-  const handleImageUpload = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      handleUpdateAutopilotSlide(index, 'imageUrl', result);
+  const handleImageUrlChange = (index: number, url: string) => {
+    const trimmed = url.trim();
+    handleUpdateAutopilotSlide(index, 'imageUrl', trimmed || undefined);
+    if (trimmed && !autopilotSlides[index]?.layout) {
       handleUpdateAutopilotSlide(index, 'layout', 'split-image');
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleRemoveImage = (index: number) => {
@@ -268,20 +263,20 @@ export default function CreatePresentationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-xl animate-modal-backdrop">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 bg-black/80 backdrop-blur-xl animate-modal-backdrop">
       <div
-        className={`bg-zinc-900 border border-white/15 rounded-3xl w-full p-6 sm:p-8 max-h-[92vh] overflow-y-auto shadow-2xl shadow-violet-950/40 animate-modal-content transition-all duration-300 ease-out space-y-6 ${
+        className={`bg-zinc-900 border border-white/15 rounded-2xl sm:rounded-3xl w-full p-4 sm:p-6 md:p-8 max-h-[96vh] sm:max-h-[92vh] overflow-y-auto shadow-2xl shadow-violet-950/40 animate-modal-content transition-all duration-300 ease-out space-y-5 sm:space-y-6 ${
           mode === 'autopilot' ? 'max-w-6xl' : 'max-w-2xl'
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10">
-          <div>
-            <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-rose-400" />
-              Nová FckPowerPoint Prezentace
+        <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-white/10">
+          <div className="min-w-0 pr-2">
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+              <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-rose-400 shrink-0" />
+              <span className="truncate">Nová FckPowerPoint Prezentace</span>
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
+            <p className="text-xs sm:text-sm text-zinc-400 truncate sm:whitespace-normal">
               Vyberte režim tvorby a nechte Gemini vytvořit dokonalý vizuální zážitek
             </p>
           </div>
@@ -367,7 +362,7 @@ export default function CreatePresentationModal({
                         <span>Autopilot (Podrobný plán)</span>
                       </div>
                       <p className="text-xs text-zinc-400 leading-relaxed">
-                        Zadáte téma a přesně určíte, co má být na každém slidu. Možnost nahrát vlastní obrázky.
+                        Zadáte téma a přesně určíte, co má být na každém slidu. Možnost vložit URL vlastních obrázků.
                       </p>
                     </button>
                   </div>
@@ -384,7 +379,7 @@ export default function CreatePresentationModal({
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                     placeholder="např. Kvantové počítače v praxi, Historie Formule 1, Vliv sociálních sítí..."
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500 text-sm font-medium"
+                    className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/10 text-white placeholder-zinc-500 focus:outline-none focus:border-violet-500 text-base sm:text-sm font-medium"
                   />
                 </div>
 
@@ -565,7 +560,7 @@ export default function CreatePresentationModal({
 
               {/* PRAVÝ SLOUPEC: Autopilot podrobný rozpis slidů */}
               {mode === 'autopilot' && (
-                <div className="space-y-4 flex flex-col h-full border-t lg:border-t-0 lg:border-l border-white/10 pt-6 lg:pt-0 lg:pl-6 animate-fadeIn">
+                <div className="space-y-4 flex flex-col h-full border-t lg:border-t-0 lg:border-l border-white/10 pt-5 lg:pt-0 lg:pl-6 animate-fadeIn">
                   <div className="flex items-center justify-between">
                     <div>
                       <label className="text-xs font-bold uppercase tracking-wider text-emerald-400 block flex items-center gap-1.5">
@@ -573,36 +568,38 @@ export default function CreatePresentationModal({
                         Podrobný rozpis slidů (1 až {slideCount}):
                       </label>
                       <p className="text-xs text-zinc-400 mt-0.5">
-                        Napište, co má být na každém slidu, a případně připojte vlastní obrázek.
+                        Napište, co má být na každém slidu, a případně vložte URL obrázku.
                       </p>
                     </div>
                   </div>
 
-                  <div className="space-y-3 flex-1 max-h-[62vh] overflow-y-auto pr-1 scrollbar-thin">
+                  <div className="space-y-3 flex-1 lg:max-h-[62vh] lg:overflow-y-auto pr-0 lg:pr-1 scrollbar-thin">
                     {autopilotSlides.map((slide, idx) => (
                       <div
                         key={idx}
-                        className="p-4 rounded-2xl bg-zinc-950/70 border border-white/10 space-y-3"
+                        className="p-3.5 sm:p-4 rounded-2xl bg-zinc-950/70 border border-white/10 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-xs font-black px-2.5 py-1 rounded-md bg-white/10 text-white">
-                            Slide {idx + 1}
-                          </span>
-                          <input
-                            type="text"
-                            value={slide.title}
-                            onChange={(e) =>
-                              handleUpdateAutopilotSlide(idx, 'title', e.target.value)
-                            }
-                            placeholder={`Název slidu ${idx + 1}`}
-                            className="flex-1 px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white text-xs font-bold focus:outline-none focus:border-emerald-500"
-                          />
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <span className="text-xs font-black px-2.5 py-1 rounded-md bg-white/10 text-white shrink-0">
+                              Slide {idx + 1}
+                            </span>
+                            <input
+                              type="text"
+                              value={slide.title}
+                              onChange={(e) =>
+                                handleUpdateAutopilotSlide(idx, 'title', e.target.value)
+                              }
+                              placeholder={`Název slidu ${idx + 1}`}
+                              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white text-base sm:text-xs font-bold focus:outline-none focus:border-emerald-500"
+                            />
+                          </div>
                           <select
                             value={slide.layout || ''}
                             onChange={(e) =>
                               handleUpdateAutopilotSlide(idx, 'layout', e.target.value || undefined)
                             }
-                            className="px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 focus:outline-none"
+                            className="w-full sm:w-auto px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-300 focus:outline-none shrink-0"
                           >
                             <option value="">Layout: Auto</option>
                             {LAYOUT_OPTIONS.map((l) => (
@@ -620,41 +617,50 @@ export default function CreatePresentationModal({
                             handleUpdateAutopilotSlide(idx, 'notes', e.target.value)
                           }
                           placeholder="Co přesně má být na tomto slidu? (body, statistiky, myšlenky...)"
-                          className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-white/10 text-white text-xs placeholder-zinc-500 focus:outline-none focus:border-emerald-500 resize-none"
+                          className="w-full px-3 py-2 rounded-lg bg-zinc-900 border border-white/10 text-white text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-emerald-500 resize-none"
                         />
 
-                        {/* Image uploader for this slide */}
-                        <div className="flex items-center justify-between pt-1">
-                          {slide.imageUrl ? (
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={slide.imageUrl}
-                                alt="Náhled"
-                                className="w-12 h-10 object-cover rounded-lg border border-white/20"
+                        {/* Image URL input for this slide */}
+                        <div className="space-y-2 pt-1">
+                          <div className="flex items-center gap-2">
+                            <div className="relative flex-1 min-w-0">
+                              <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-zinc-500">
+                                <LinkIcon className="w-3.5 h-3.5" />
+                              </div>
+                              <input
+                                type="url"
+                                value={slide.imageUrl || ''}
+                                onChange={(e) => handleImageUrlChange(idx, e.target.value)}
+                                placeholder="URL obrázku ke slidu (https://...)"
+                                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-white text-base sm:text-xs placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                               />
-                              <span className="text-xs text-emerald-400 font-semibold">
-                                Obrázek přiložen
-                              </span>
+                            </div>
+                            {slide.imageUrl && (
                               <button
                                 type="button"
                                 onClick={() => handleRemoveImage(idx)}
-                                className="p-1 rounded hover:bg-white/10 text-red-400"
-                                title="Odstranit obrázek"
+                                className="p-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-zinc-400 hover:text-red-400 border border-white/10 transition-colors shrink-0"
+                                title="Odstranit URL obrázku"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
-                            </div>
-                          ) : (
-                            <label className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-zinc-300 cursor-pointer transition-colors">
-                              <Upload className="w-3.5 h-3.5 text-zinc-400" />
-                              <span>Nahrát obrázek ke slidu</span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => handleImageUpload(idx, e)}
-                                className="hidden"
+                            )}
+                          </div>
+
+                          {slide.imageUrl && (
+                            <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-lg bg-zinc-900/80 border border-white/10">
+                              <img
+                                src={slide.imageUrl}
+                                alt="Náhled"
+                                onError={(e) => {
+                                  (e.target as HTMLElement).style.display = 'none';
+                                }}
+                                className="w-10 h-7 object-cover rounded border border-white/20 bg-black/40 shrink-0"
                               />
-                            </label>
+                              <span className="text-[11px] text-emerald-400 font-semibold truncate flex-1">
+                                Obrázek z URL připojen
+                              </span>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -665,17 +671,17 @@ export default function CreatePresentationModal({
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/10">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 sm:gap-3 pt-4 border-t border-white/10">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition-colors"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition-colors text-center"
               >
                 Zrušit
               </button>
               <button
                 type="submit"
-                className="px-7 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold shadow-lg shadow-violet-600/30 transition-all flex items-center gap-2 transform hover:-translate-y-0.5"
+                className="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-sm font-bold shadow-lg shadow-violet-600/30 transition-all flex items-center justify-center gap-2 transform active:scale-98"
               >
                 <span>Vygenerovat prezentaci</span>
                 <ArrowRight className="w-4 h-4" />

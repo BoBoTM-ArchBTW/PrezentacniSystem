@@ -291,7 +291,7 @@ export default function DashboardPage() {
               <strong>FSD (Full Self-(D)Prezentace):</strong> Skvělé, když potřebujete prezentaci hned. Zadáte téma a volitelný kontext a AI se postará o celou strukturu, hluboký obsah i šablony.
             </p>
             <p className="leading-relaxed">
-              <strong>Autopilot:</strong> Ideální, když máte přesnou představu o jednotlivých slajdech. Můžete definovat obsah pro každý slide a nahrát vlastní obrázky.
+              <strong>Autopilot:</strong> Ideální, když máte přesnou představu o jednotlivých slajdech. Můžete definovat obsah pro každý slide a vložit URL vlastních obrázků.
             </p>
           </div>
 
